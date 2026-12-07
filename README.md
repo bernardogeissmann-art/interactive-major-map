@@ -18,3 +18,6 @@ Your changes save automatically in your browser. Use **💾 Save backup** to kee
 To make a map for a different major, edit the courses in the page, or change the `SEED` list in `index.html`.
 
 *Prerequisites change over time. Always check with your advisor and the course catalog.*
+
+## Example
+[Giovanna's Aerospace Engineering (Aeronautics) map](https://bernardogeissmann-art.github.io/interactive-major-map/giovanna.html)
