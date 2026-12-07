@@ -1,24 +1,22 @@
 # Interactive Major Map
 
-A simple, color-coded major map you can open in any browser. It starts with the ASU 2023–2024 Mechanical Engineering (Energy and Environment) curriculum, laid out as a year-by-semester grid.
+A simple, color-coded major map that shows where you are and where you need to go. It starts with the ASU 2023–2024 Mechanical Engineering (Energy and Environment) curriculum, laid out as a year-by-semester grid.
 
 **Open it:** https://bernardogeissmann-art.github.io/interactive-major-map/
 
 ## How to use it
-- **📋 Import transcript:** copy the text of your unofficial transcript or degree audit and paste it in. Courses with A–C grades turn green, D/E grades become retakes, and current courses turn blue. You check the list before anything changes. **Your transcript is read only in your browser. It is never uploaded or stored anywhere.**
-- **Click a course** to change its status: Planned (white) → In progress (blue) → Done (green).
-- **Drag a course** to another semester. Courses placed before their prerequisites get a red ⚠ warning.
-- **Hover a course** to see what it needs (yellow) and what it unlocks (purple).
-- **⭐ What can I take next?** highlights planned courses whose prerequisites are already done.
-- **✎ or right-click** a course to edit it. **＋** at the bottom of a semester adds a course. **＋ Semester** adds a term.
-- **Click the title** to rename the map.
-- **⟲ Reset** starts over with a blank map and asks for the year of your first Fall semester.
+1. **Fill in what you've done.** Click **📋 Import transcript** and paste your unofficial transcript, or click each course: one click = blue (taking now), two = green (done), three = back to planned.
+2. **Make sure nothing is missing.** Click **📑 Add ASU requirements** and paste your degree's *Curriculum Checksheet* from [degrees.asu.edu](https://degrees.asu.edu/bachelors) ("View curriculum checksheet"). Required courses that aren't on your map are added to your upcoming semesters.
+3. **Plan ahead.** Drag courses between semesters. A red ⚠ means a prerequisite comes too late. Hover a course to see what it needs (yellow) and unlocks (purple).
+4. **See your next step.** The 📍 column is where you are now, and the cards at the top show your progress, this semester, next semester and your finish line. **⭐ What can I take next?** highlights courses you're ready for.
+5. **Keep a copy.** Changes save automatically in your browser. Use **💾 Save backup** / **📂 Load backup** to move your map between computers.
 
-Your changes save automatically in your browser. Use **💾 Save backup** to keep a copy you can load later or on another computer, and **📊 Export to Excel (CSV)** to open your plan in Excel.
+## 🔒 Private by design
+No accounts, no server, no tracking. Each page is a single file that runs entirely in your browser. Your courses, grades and anything you paste are **never uploaded or sent anywhere**. They're saved only on your own computer. FERPA limits how schools share student records. This tool never receives anyone's records. *(Not legal advice. Not an official ASU tool. Always confirm your plan with your academic advisor.)*
 
-To make a map for a different major, edit the courses in the page, or change the `SEED` list in `index.html`.
+To make a map for a different major, start from the blank map, use **📑 Add ASU requirements**, and edit or delete courses as needed.
 
-*Prerequisites change over time. Always check with your advisor and the course catalog.*
+*Prerequisites change over time. Check the course catalog.*
 
 ## Examples
 - [Giovanna's Aerospace Engineering (Aeronautics) map](https://bernardogeissmann-art.github.io/interactive-major-map/giovanna.html)

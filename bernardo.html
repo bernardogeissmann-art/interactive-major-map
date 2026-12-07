@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ME Major Map – Energy &amp; Environment</title>
+<title>Major Map</title>
 <style>
   :root{
     --done:#c8efc9; --done-b:#2e9d3a;
@@ -11,119 +11,196 @@
     --plan:#ffffff; --plan-b:#6b7280;
     --retake:#ffe0c2; --retake-b:#e07b1a;
     --warn:#d93025; --need:#f2a900; --unlock:#8e44ad; --next:#00a37a;
-    --line:#2b2b2b; --head:#eef0f3; --ink:#111; --muted:#111;
+    --line:#2b2b2b; --head:#eef0f3; --ink:#111; --navy:#1f2a44; --gold:#ffc627;
   }
   *{box-sizing:border-box}
-  body{margin:0;font:14px/1.35 "Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:#f6f7f9}
-  header{background:#fff;border-bottom:1px solid #dde1e6;padding:14px 22px 10px;position:sticky;top:0;z-index:20}
-  h1{font-size:19px;margin:0 0 8px;text-align:center}
-  .stats{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:center;align-items:center;font-size:13px}
-  .stat b{font-size:15px}
-  .ok{color:var(--done-b)} .bad{color:var(--warn)}
-  .bar{display:flex;height:10px;width:280px;border-radius:6px;overflow:hidden;background:#e7e9ee;border:1px solid #d5d8de}
+  body{margin:0;font:14px/1.4 "Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:#f4f5f7}
+  a{color:var(--prog-b)}
+  /* ---- hero ---- */
+  .hero{background:var(--navy);color:#fff;text-align:center;padding:22px 20px 18px}
+  .hero h1{font-size:24px;margin:0 auto;display:inline-block;padding:2px 10px;border-radius:6px;outline:none}
+  .hero h1:hover,.hero h1:focus{background:rgba(255,255,255,.12)}
+  .hero .sub{font-size:13.5px;margin-top:4px;color:#fff}
+  .quote{margin:12px auto 0;max-width:640px;font-style:italic;font-size:14.5px;color:#fff}
+  .quote b{font-style:normal;font-weight:600;color:var(--gold)}
+  /* ---- where am I ---- */
+  .here{max-width:1200px;margin:-0px auto 0;padding:16px 22px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .box{background:#fff;border:1px solid #d9dce2;border-radius:10px;padding:12px 14px}
+  .box h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .big{font-size:26px;font-weight:700;line-height:1.1}
+  .bar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:#e5e7eb;margin:8px 0 6px}
   .bar span{display:block;height:100%}
-  .toolbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-  button{font:inherit;font-size:13px;border:1px solid #c5cad3;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
-  button:hover{background:#f0f2f5}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .chip{font-size:12px;font-weight:600;padding:1px 7px;border-radius:9px;border:1.5px solid var(--plan-b);background:#fff}
+  .chip.p{border-color:var(--prog-b);background:var(--prog)}
+  .ok{color:var(--done-b)} .bad{color:var(--warn)}
+  /* ---- how to ---- */
+  .help{max-width:1200px;margin:12px auto 0;padding:0 22px}
+  details.box{padding:0}
+  details.box>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:15px;list-style:none}
+  details.box>summary::-webkit-details-marker{display:none}
+  details.box>summary:before{content:"▸ ";}
+  details.box[open]>summary:before{content:"▾ ";}
+  .helpgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:0 14px 14px}
+  .steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding:4px 0 6px 34px}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:3px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .ferpa{background:#eefaf0;border:1.5px solid var(--done-b);border-radius:10px;padding:10px 12px;font-size:13px}
+  .ferpa h4{margin:0 0 4px;font-size:14px}
+  .ferpa ul{margin:4px 0 4px;padding-left:18px}
+  .small{font-size:11.5px}
+  /* ---- toolbar ---- */
+  .tools{position:sticky;top:0;z-index:20;background:rgba(244,245,247,.96);backdrop-filter:blur(4px);border-bottom:1px solid #d9dce2;padding:8px 22px;margin-top:12px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  button{font:inherit;font-size:13px;border:1px solid #b9bec7;background:#fff;color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+  button:hover{background:#eef0f3}
+  button.main{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+  button.main:hover{background:#2c3a5e}
   button.on{background:var(--next);color:#fff;border-color:var(--next)}
-  .legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .sep{width:1px;background:#c5cad3;margin:2px 4px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:12.5px;margin-top:6px}
   .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:5px;border:2px solid}
   .issues{max-width:1200px;margin:12px auto 0;background:#fff3f2;border:1px solid #f3c1bd;border-radius:8px;padding:8px 14px;font-size:13px}
   .issues a{color:var(--warn);cursor:pointer;text-decoration:underline}
-  main{padding:16px 22px 40px;max-width:1500px;margin:0 auto}
+  /* ---- map ---- */
+  main{padding:16px 22px 30px;max-width:1500px;margin:0 auto}
   .year{border:2px solid var(--line);background:#fff;margin-bottom:16px}
   .year>.yh{background:var(--head);border-bottom:2px solid var(--line);text-align:center;font-weight:700;padding:4px}
-  .terms{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+  .terms{display:grid}
   .term{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
   .term:last-child{border-right:none}
-  .term.summer{flex:0}
+  .term.past{background:#f7fbf7}
+  .term.now{background:#f3f8ff;box-shadow:inset 0 0 0 3px var(--prog-b)}
   .th{text-align:center;font-weight:700;border-bottom:1px solid var(--line);padding:4px;position:relative}
-  .th .rm{position:absolute;right:4px;top:2px;border:none;background:none;color:#111;padding:0 5px}
+  .th .badge{display:inline-block;margin-left:6px;font-size:11.5px;padding:0 8px;border-radius:9px;background:var(--prog-b);color:#fff;vertical-align:1px}
+  .th .badge.d{background:var(--done-b)}
+  .th .rm{position:absolute;right:4px;top:2px;border:none;background:none;padding:0 5px}
   .tb{flex:1;padding:6px;display:flex;flex-direction:column;gap:6px;min-height:80px}
   .tb.over{background:#eef5ff;outline:2px dashed var(--prog-b);outline-offset:-4px}
-  .tf{border-top:1px solid var(--line);text-align:center;padding:3px;font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .tf span{flex:1}
+  .tf{border-top:1px solid var(--line);padding:3px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+  .tf span{flex:1;text-align:center}
   .tf .add{padding:1px 8px;font-size:12px}
-  .card{position:relative;border:2px solid var(--plan-b);background:var(--plan);border-radius:7px;padding:6px 8px 6px;text-align:center;cursor:pointer;user-select:none;transition:transform .08s, box-shadow .12s, opacity .12s}
-  .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .card{position:relative;border:2px solid var(--plan-b);background:var(--plan);border-radius:7px;padding:6px 8px;text-align:center;cursor:pointer;user-select:none;transition:transform .08s,box-shadow .12s}
+  .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.18)}
   .card.Done{background:var(--done);border-color:var(--done-b)}
   .card.In-progress{background:var(--prog);border-color:var(--prog-b)}
   .card.Retake{background:var(--retake);border-color:var(--retake-b)}
   .card .code{font-weight:700}
-  .card .title{font-size:13px;color:#111}
-  .card .pre{font-size:12px;color:#111;margin-top:2px}
+  .card .title{font-size:13px}
+  .card .pre{font-size:12px;margin-top:2px}
   .card .tags{margin-top:3px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-  .tag{font-size:11px;padding:0 6px;border-radius:9px;background:#e3e5ea;color:#111;font-weight:600}
+  .tag{font-size:11px;padding:0 6px;border-radius:9px;background:#e3e5ea;font-weight:600}
   .tag.w{background:var(--warn);color:#fff}
-  .tag.o{background:#ffe58a;color:#111}
+  .tag.o{background:#ffe58a}
   .tag.n{background:var(--next);color:#fff;display:none}
   body.shownext .tag.n{display:inline}
-  .card .edit{position:absolute;top:2px;right:3px;border:none;background:none;padding:0 4px;font-size:14px;color:#111;opacity:0}
+  .tag.s{background:var(--prog-b);color:#fff} .tag.r{background:var(--retake-b);color:#fff}
+  .card .edit{position:absolute;top:2px;right:3px;border:none;background:none;padding:0 4px;font-size:14px;opacity:0}
   .card:hover .edit{opacity:1}
-  .card .note{position:absolute;top:3px;left:6px;font-size:11px;color:#111}
+  .card .note{position:absolute;top:3px;left:6px;font-size:11px}
   .card.warn{box-shadow:0 0 0 2px var(--warn)}
   .card.flash{animation:fl 1.2s}
   @keyframes fl{0%,60%{box-shadow:0 0 0 5px var(--warn)}}
-  
-  
   .card.need{box-shadow:0 0 0 4px var(--need)!important}
   .card.unlock{box-shadow:0 0 0 4px var(--unlock)!important}
   .card.me{transform:scale(1.03)}
   body.shownext .card.isnext{box-shadow:0 0 0 4px var(--next)}
-  
-  .open{border:2px dashed #999;background:#fff;margin-bottom:16px}
-  .open .yh{background:#f7f7f7;border-bottom:1px dashed #999;text-align:center;font-weight:700;padding:4px}
+  .open{border:2px dashed #555;background:#fff;margin-bottom:16px}
+  .open .yh{background:#fffbe8;border-bottom:1px dashed #555;text-align:center;font-weight:700;padding:5px}
   .open .tb{flex-direction:row;flex-wrap:wrap}
   .open .card{width:220px}
-  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
-  dialog{border:none;border-radius:10px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.3);width:min(480px,94vw)}
-  dialog form{padding:18px 20px}
-  dialog h2{margin:0 0 12px;font-size:17px}
+  footer{text-align:center;font-size:12.5px;padding:0 20px 30px}
+  /* ---- dialogs ---- */
+  dialog{border:none;border-radius:10px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.3);width:min(480px,94vw);color:var(--ink)}
+  dialog .in{padding:18px 20px}
+  dialog h2{margin:0 0 10px;font-size:17px}
   .row{display:flex;gap:10px;margin-bottom:9px}
-  .row label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
-  .row input,.row select,.row textarea{font:inherit;font-size:14px;padding:5px 7px;border:1px solid #c5cad3;border-radius:5px;color:var(--ink)}
-  .row label.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
-  .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .row label{flex:1;display:flex;flex-direction:column;font-size:12px;gap:3px}
+  .row input,.row select,.row textarea{font:inherit;font-size:14px;padding:5px 7px;border:1px solid #b9bec7;border-radius:5px;color:var(--ink)}
+  .row label.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px}
+  .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;align-items:center}
   .btns .del{margin-right:auto;color:var(--warn);border-color:#f3c1bd}
-  .btns .pri{background:var(--prog-b);color:#fff;border-color:var(--prog-b)}
-  .hint{font-size:11.5px;color:var(--muted);margin:-4px 0 8px}
+  .pri{background:var(--prog-b)!important;color:#fff!important;border-color:var(--prog-b)!important}
+  .pri:disabled{opacity:.5;cursor:default}
+  textarea.paste{width:100%;font:13px/1.35 Consolas,monospace;padding:6px;border:1px solid #b9bec7;border-radius:5px}
+  .prev{max-height:45vh;overflow:auto;margin-top:10px}
+  .prev table{width:100%;border-collapse:collapse;font-size:13px}
+  .prev th{background:#eef0f3;text-align:left;padding:4px}
+  .prev td{border-top:1px solid #dde1e6;padding:3px 4px}
+  .lock{background:#eefaf0;border:1px solid var(--done-b);border-radius:6px;padding:4px 8px;font-size:12.5px;display:inline-block;margin:4px 0}
+  @media (max-width:900px){ .here{grid-template-columns:1fr 1fr} .helpgrid{grid-template-columns:1fr} }
   @media print{
-    header{position:static}.toolbar,.issues,.edit,.tf .add,.th .rm{display:none!important}
-    body{background:#fff}.card{break-inside:avoid}.year{break-inside:avoid}
+    .tools,.issues,.help,.edit,.tf .add,.th .rm{display:none!important}
+    body{background:#fff}.card,.year{break-inside:avoid}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>Mechanical Engineering Major Map — Energy &amp; Environment</h1>
-  <div class="stats" id="stats"></div>
-  <div class="legend">
-    <span><i class="sw" style="background:var(--done);border-color:var(--done-b)"></i>Done</span>
-    <span><i class="sw" style="background:var(--prog);border-color:var(--prog-b)"></i>In progress</span>
-    <span><i class="sw" style="background:#fff;border-color:var(--plan-b)"></i>Planned</span>
-    <span><i class="sw" style="background:var(--retake);border-color:var(--retake-b)"></i>Retake / failed attempt</span>
-    <span><i class="sw" style="background:#fff;border-color:var(--warn)"></i>Prerequisite problem</span>
-    <span>Hover a course: <b style="color:var(--need)">needs</b> · <b style="color:var(--unlock)">unlocks</b></span>
-  </div>
+
+<header class="hero">
+  <h1 id="title" contenteditable="true" spellcheck="false" title="Click to rename"></h1>
+  <div class="sub">Where I am · where I'm going · what's next</div>
+  <div class="quote" id="quote"></div>
+</header>
+
+<section class="here" id="here"></section>
+
+<section class="help">
+  <details class="box" id="helpBox">
+    <summary>How to use this map (1 minute)</summary>
+    <div class="helpgrid">
+      <ol class="steps">
+        <li><b>Fill in what you've done.</b> Click <b>📋 Import transcript</b> and paste your unofficial transcript, or just click each course: one click = <b style="color:var(--prog-b)">blue</b> (taking now), two clicks = <b style="color:var(--done-b)">green</b> (done), three = back to white (planned).</li>
+        <li><b>Make sure nothing is missing.</b> Click <b>📑 Add ASU requirements</b> and paste your degree's Curriculum Checksheet from degrees.asu.edu. Any required course not already on your map is added for you.</li>
+        <li><b>Plan ahead.</b> Drag courses between semesters. A <b style="color:var(--warn)">red ⚠</b> means a prerequisite comes too late. Hover a course to see what it <b style="color:#b07d00">needs</b> and what it <b style="color:var(--unlock)">unlocks</b>.</li>
+        <li><b>See your next step.</b> The 📍 column is where you are now. <b>⭐ What can I take next?</b> shows courses you're ready for.</li>
+        <li><b>Keep a copy.</b> Changes save automatically in this browser. Use <b>💾 Save backup</b> now and then, and <b>📂 Load backup</b> on another computer. Click the title to rename your map.</li>
+      </ol>
+      <div class="ferpa">
+        <h4>🔒 Private by design (FERPA-friendly)</h4>
+        <ul>
+          <li><b>No accounts, no server, no tracking.</b> This page is a single file that runs entirely in your browser.</li>
+          <li>Your courses, grades and pasted transcript are <b>never uploaded or sent anywhere</b>. They're saved only on this computer.</li>
+          <li>FERPA limits how <i>schools</i> share student records. This tool never receives your records, so there's nothing to share. Only you decide who sees your map, for example by sending your backup file.</li>
+        </ul>
+        <div class="small">Not legal advice. Not an official ASU tool. Always confirm your plan with your academic advisor and the course catalog.</div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<div class="tools">
   <div class="toolbar">
-    <button id="bImp" title="Paste your transcript to fill in your progress">📋 Import transcript</button>
+    <button class="main" id="bImp" title="Paste your transcript to fill in your progress">📋 Import transcript</button>
+    <button class="main" id="bReq" title="Paste the ASU curriculum checksheet to add any missing required courses">📑 Add ASU requirements</button>
     <button id="bNext" title="Outline planned courses whose prerequisites are already done">⭐ What can I take next?</button>
+    <span class="sep"></span>
     <button id="bAddSem">＋ Semester</button>
     <button id="bUndo" title="Ctrl+Z">↶ Undo</button>
+    <span class="sep"></span>
     <button id="bExport" title="Save a backup file">💾 Save backup</button>
     <button id="bImport" title="Load a backup file">📂 Load backup</button>
-    <button id="bCsv" title="Export to a CSV you can open in Excel">📊 Export to Excel (CSV)</button>
+    <button id="bCsv" title="Export to a CSV you can open in Excel">📊 Excel (CSV)</button>
     <button id="bPrint">🖨 Print</button>
-    <button id="bReset" title="Go back to the original data from the Excel sheet">⟲ Reset</button>
+    <button id="bReset">⟲ Reset</button>
     <input type="file" id="fileIn" accept=".json" hidden>
   </div>
-</header>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--done);border-color:var(--done-b)"></i>Done</span>
+    <span><i class="sw" style="background:var(--prog);border-color:var(--prog-b)"></i>Taking now</span>
+    <span><i class="sw" style="background:#fff;border-color:var(--plan-b)"></i>Planned</span>
+    <span><i class="sw" style="background:var(--retake);border-color:var(--retake-b)"></i>Retake</span>
+    <span><i class="sw" style="background:#fff;border-color:var(--warn)"></i>Prerequisite problem</span>
+    <span>Click = change status · Drag = move · ✎ = edit</span>
+  </div>
+</div>
 <div id="issues"></div>
 <main id="map"></main>
-<div class="foot">Click a course to change status (Planned → In progress → Done). Drag courses between semesters. ✎ to edit. Your changes are saved automatically in this browser.</div>
+<footer>Made with the Interactive Major Map · Everything stays in your browser · Check your plan with your advisor</footer>
 
-<dialog id="dlg"><form method="dialog" id="frm">
+<!-- ===== Edit course ===== -->
+<dialog id="dlg"><form method="dialog" id="frm" class="in">
   <h2 id="dTitle">Edit course</h2>
   <div class="row">
     <label style="flex:.8">Course code<input name="code" required placeholder="MAE 213"></label>
@@ -134,7 +211,7 @@
     <label>Semester<select name="sem"></select></label>
     <label>Status<select name="status"><option>Planned</option><option>In progress</option><option>Done</option><option>Retake</option></select></label>
   </div>
-  <div class="row"><label>Prerequisites (must be done before)<input name="pre" placeholder="MAE 201, MAT 275"></label></div>
+  <div class="row"><label>Prerequisites (must be done before)<input name="pre" placeholder="MAE 201, MAT 275, CHM 114 or CHM 116"></label></div>
   <div class="row"><label>Co-requisites (same semester or before)<input name="co" placeholder="MAE 202"></label></div>
   <div class="row">
     <label>Counts as (fills requirement of)<input name="alias" placeholder="e.g. MAE 400"></label>
@@ -149,165 +226,608 @@
   </div>
 </form></dialog>
 
-<dialog id="dlgSem"><form method="dialog" id="frmSem">
+<!-- ===== Add semester ===== -->
+<dialog id="dlgSem"><form method="dialog" id="frmSem" class="in">
   <h2>Add semester</h2>
   <div class="row">
     <label>Term<select name="term"><option>Fall</option><option>Spring</option><option>Summer</option></select></label>
-    <label>Year<input name="year" type="number" min="2020" max="2040"></label>
+    <label>Year<input name="year" type="number" min="2015" max="2045"></label>
   </div>
   <div class="btns"><button type="button" id="sCancel">Cancel</button><button class="pri" type="submit">Add</button></div>
 </form></dialog>
 
-<script>
-/* ---------- Original data (from "ME Degree Plan.xlsx") ---------- */
-const SEED = [
- ["Fall 2023","ASU 101","The ASU Experience",1,"Done"],
- ["Fall 2023","ENG 101","First-Year Composition",3,"Done"],
- ["Fall 2023","MAT 117","College Algebra (MA)",3,"Done"],
- ["Fall 2023","CEE 181","Tech, Social, and Sustainable Systems (HU)",3,"Done"],
- ["Fall 2023","FSE 150","Grand Challenges for Engineering (SB)",3,"Done"],
- ["Fall 2023","FSE 100","Introduction to Engineering",2,"Done"],
- ["Spring 2024","ENG 102","First-Year Composition",3,"Done"],
- ["Spring 2024","CHM 114","General Chemistry for Engineers",4,"Done"],
- ["Spring 2024","FSE 104","EPICS Gold I",1,"Done","","","General elective."],
- ["Spring 2024","FSE 294","Intro Data Analytics",3,"Done","","","General elective."],
- ["Spring 2024","FSE 394","Global Data with Tableau",3,"Done","","","General elective.",1],
- ["Spring 2024","MAT 170","Precalculus",3,"Done","","","General elective."],
- ["Fall 2024","MAT 265","Calculus for Engineers I",3,"Done","","","Repeat of Summer 2024."],
- ["Fall 2024","CHM 231","Elementary Organic Chemistry",3,"Done","","","Repeat of Summer 2024."],
- ["Fall 2024","MSE 250","Structure and Properties of Materials",3,"Done"],
- ["Fall 2024","PUP 301","Introduction to Urban Planning (L)",3,"Done","","","Fills Upper L and the MAE 400 slot.",1,"MAE 400"],
- ["Fall 2024","SOS 171","The Thread of Energy (SB, G)",3,"Done","","","Counts as your second Energy HU/SB course and for Global awareness."],
- ["Fall 2024","FSE 250","Grand Challenges Scholars Program Gold",1,"Done","","","General elective."],
- ["Spring 2025","PHY 121","Physics I",3,"Done"],
- ["Spring 2025","PHY 122","Physics I Lab",1,"Done"],
- ["Spring 2025","MAT 266","Calculus for Engineers II",3,"Done"],
- ["Spring 2025","MAT 242","Elementary Linear Algebra",2,"Done"],
- ["Spring 2025","MAE 215","Intro to Programming in MATLAB",1,"Done"],
- ["Spring 2025","FSE 301","Entrepreneurship and Value Creation",3,"Done","","","Fills the Upper Division Technical Elective.",1],
- ["Spring 2025","PPE 240","Yoga for Beginners",1,"Done","","","General elective."],
- ["Fall 2025","PUP 190","Sustainable Cities (HU, G)",3,"Done","","","First Energy HU/SB course."],
- ["Fall 2025","MAT 267","Calculus for Engineers III",3,"Done"],
- ["Fall 2025","MAT 275","Modern Differential Equations",3,"Done"],
- ["Fall 2025","PHY 131","Physics II",3,"Done"],
- ["Fall 2025","PHY 132","Physics II Lab",1,"Done"],
- ["Fall 2025","MAE 201","Statics",3,"Done"],
- ["Fall 2025","MAE 214","Computer Aided Engineering I",1,"Done"],
- ["Spring 2026","EEE 202","Circuits I",4,"Done"],
- ["Spring 2026","MAE 202","Dynamics",3,"Done"],
- ["Spring 2026","MAE 241","Thermodynamics",3,"Done"],
- ["Spring 2026","FSE 350","Grand Challenges Scholars Program Maroon",1,"Done","","","General elective.",1],
- ["Spring 2026","MAE 213","Mechanics of Materials (first attempt)",0,"Retake","","","D. Its 3 credits come off once the Fall 2026 repeat is processed, so it is counted as 0 here."],
- ["Summer 2026","MAE 384","Advanced Math Methods for Engineers",3,"Done","MAT 275, MAT 242, MAE 215","MAT 267","Repeat of Spring 2026. Also fills the CS requirement.",1],
- ["Fall 2026","MAE 213","Mechanics of Materials",3,"In progress","MAE 201, MAT 275, PHY 122","","Repeat. Needs a C or better to take MEE 322 in Spring 2027."],
- ["Fall 2026","MAE 242","Fluid Mechanics",3,"In progress","MAE 201, MAT 267, MAT 275","MAE 202","Gates MEE 340."],
- ["Fall 2026","MAE 301","Applied Experimental Statistics",3,"In progress","MAT 275, MAT 242, MAE 215, MAE 384, MAT 267","","",1],
- ["Fall 2026","MAE 318","System Dynamics and Control I",3,"In progress","MAE 202, EEE 202, MAE 384, PHY 131, PHY 132, MAT 267","MAE 301","Backup if not passed: retake Spring 2027, move MAE 417 to Fall 2027. Graduation stays May 2028.",1],
- ["Fall 2026","GPH 210","Society and Environment",3,"Done","","","A+. General elective per the audit."],
- ["Fall 2026","PSY 101","Introduction to Psychology (SB)",3,"Done","","","A+. Second SB course."],
- ["Spring 2027","MAE 417","System Dynamics and Control II",3,"Planned","MAE 318","","Registered. Offered fall and spring.",1],
- ["Spring 2027","MEE 322","Structural Mechanics (with recitation)",3,"Planned","MAT 267, MAE 213, MAE 384","MSE 250","Registered. Gates MEE 323 and MEE 342.",1],
- ["Spring 2027","MEE 324","Structural Mechanics Lab",1,"Planned","","MEE 322","Registered.",1],
- ["Spring 2027","MEE 340","Heat Transfer",3,"Planned","MAE 241, MAE 242, MAE 384","","Registered.",1],
- ["Spring 2027","MSE 494","Adv. Materials Synthesis, Manufacturing, and Processing (Energy TE)",3,"Planned","","","Registered. Fills the Energy TE (approved). Audit still lists it as unused: check that it moves to the Energy TE line once processed.",1],
- ["Spring 2027","REL 321","Religion in America (HU, C, H)",3,"Planned","","","Registered. Audit uses it for Upper Division HU/SB, Cultural (C) and Historical (H) awareness.",1],
- ["Fall 2027","MEE 342","Principles of Mechanical Design",3,"Planned","MEE 322, MSE 250, MAE 202","MEE 323","Confirm it is offered in fall.",1],
- ["Fall 2027","MEE 323","Computer Aided Engineering II",2,"Planned","MAE 214, MEE 322","","Co-req of MEE 342.",1],
- ["Fall 2027","MEE 445","Energy Systems Design I",1,"Planned","ENG 101, MAE 301, MEE 324, MEE 340","MEE 482, MAE 400","Fall only. Gates MEE 446.",1,"","Fall"],
- ["Fall 2027","MEE 482","Intermediate Thermodynamics",3,"Planned","MAE 241","","Fall only. Gates MEE 446.",1,"","Fall"],
- ["Fall 2027","MEE 491","Experimental Mechanical Engineering",2,"Planned","MEE 324, MEE 340, MAE 318, MAE 301, ENG 101","MEE 342","2 credits confirmed by the audit.",1],
- ["Spring 2028","MEE 446","Energy Systems Design II",2,"Planned","MAE 400, MEE 445, MEE 482, MEE 342","","Spring only.",1,"","Spring"],
- ["Open","L course","Literacy and Critical Inquiry (upper or lower)",0,"Planned","","","Audit says NEEDS 3 hours. Likely filled by MEE 445/446 or MEE 491 if they carry L when you take them. Confirm with your advisor."],
-];
-const REQ_TOTAL = 120, REQ_UPPER = 45;
-const KEY = "me-major-map-v1";
-const STATUSES = ["Planned","In progress","Done"];
+<!-- ===== Import transcript ===== -->
+<dialog id="dlgImp" style="width:min(880px,96vw)"><div class="in">
+  <h2>📋 Import my transcript</h2>
+  <div style="font-size:13px">
+    <b>1.</b> In My ASU, open your <b>unofficial transcript</b> (or degree audit). &nbsp;<b>2.</b> Press <b>Ctrl+A</b> to select everything, then <b>Ctrl+C</b> to copy. &nbsp;<b>3.</b> Click the box below and press <b>Ctrl+V</b>.<br>
+    <span class="lock">🔒 Read only inside your browser. Nothing is uploaded or sent anywhere.</span>
+  </div>
+  <textarea id="impText" class="paste" rows="8" placeholder="Fall 2024&#10;MAT 265  Calculus for Engineers I   3.000  3.000  B   9.000&#10;CHM 114  General Chemistry for Engineers   4.000  4.000  A  16.000&#10;Spring 2025&#10;PHY 121  University Physics I   3.000  0.000"></textarea>
+  <div class="btns" style="justify-content:flex-start"><button type="button" class="pri" id="impRead">Read transcript</button><span id="impMsg" style="font-size:13px"></span></div>
+  <div class="prev" id="impPrev"></div>
+  <div class="btns"><button type="button" id="impCancel">Cancel</button><button type="button" class="pri" id="impApply" disabled>Apply to my map</button></div>
+</div></dialog>
 
-function list(s){ return (s||"").split(",").map(normCode).filter(Boolean); }
+<!-- ===== Import ASU requirements ===== -->
+<dialog id="dlgReq" style="width:min(880px,96vw)"><div class="in">
+  <h2>📑 Add my degree requirements from ASU</h2>
+  <div style="font-size:13px">
+    <b>1.</b> Go to <a href="https://degrees.asu.edu/bachelors" target="_blank" rel="noopener">degrees.asu.edu</a> and open your degree. &nbsp;<b>2.</b> Click <b>“View curriculum checksheet”</b>. &nbsp;<b>3.</b> Press <b>Ctrl+A</b>, <b>Ctrl+C</b>, then paste here with <b>Ctrl+V</b>.<br>
+    Required courses that aren't on your map yet are added. ASU's checksheet doesn't list prerequisites, so add them with ✎ if you want warnings for those courses.<br>
+    <span class="lock">🔒 Read only inside your browser. Nothing is uploaded or sent anywhere.</span>
+  </div>
+  <textarea id="reqText" class="paste" rows="8" placeholder="Requirement	Minimum grade	Credit hours&#10;Mechanical Engineering Core&#10;EEE 202 Circuits I	C	4&#10;FSE 100 Introduction to Engineering	C	2&#10;..."></textarea>
+  <div class="btns" style="justify-content:flex-start"><button type="button" class="pri" id="reqRead">Read requirements</button><span id="reqMsg" style="font-size:13px"></span></div>
+  <div class="prev" id="reqPrev"></div>
+  <div class="btns">
+    <label style="margin-right:auto;font-size:13px"><input type="checkbox" id="reqSpread" checked> Spread new courses over my upcoming semesters (lower-level first)</label>
+    <button type="button" id="reqCancel">Cancel</button><button type="button" class="pri" id="reqApply" disabled>Add to my map</button>
+  </div>
+</div></dialog>
+
+<script>
+const PAGE = {
+"title": "Bernardo's Mechanical Engineering Major Map — Energy & Environment",
+"courses": [
+{
+"t": "Fall 2023",
+"code": "ASU 101",
+"title": "The ASU Experience",
+"cr": 1,
+"st": "Done"
+},
+{
+"t": "Fall 2023",
+"code": "ENG 101",
+"title": "First-Year Composition",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2023",
+"code": "MAT 117",
+"title": "College Algebra (MA)",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2023",
+"code": "CEE 181",
+"title": "Tech, Social, and Sustainable Systems (HU)",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2023",
+"code": "FSE 150",
+"title": "Grand Challenges for Engineering (SB)",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2023",
+"code": "FSE 100",
+"title": "Introduction to Engineering",
+"cr": 2,
+"st": "Done"
+},
+{
+"t": "Spring 2024",
+"code": "ENG 102",
+"title": "First-Year Composition",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Spring 2024",
+"code": "CHM 114",
+"title": "General Chemistry for Engineers",
+"cr": 4,
+"st": "Done"
+},
+{
+"t": "Spring 2024",
+"code": "FSE 104",
+"title": "EPICS Gold I",
+"cr": 1,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Spring 2024",
+"code": "FSE 294",
+"title": "Intro Data Analytics",
+"cr": 3,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Spring 2024",
+"code": "FSE 394",
+"title": "Global Data with Tableau",
+"cr": 3,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Spring 2024",
+"code": "MAT 170",
+"title": "Precalculus",
+"cr": 3,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Fall 2024",
+"code": "MAT 265",
+"title": "Calculus for Engineers I",
+"cr": 3,
+"st": "Done",
+"notes": "Repeat of Summer 2024."
+},
+{
+"t": "Fall 2024",
+"code": "CHM 231",
+"title": "Elementary Organic Chemistry",
+"cr": 3,
+"st": "Done",
+"notes": "Repeat of Summer 2024."
+},
+{
+"t": "Fall 2024",
+"code": "MSE 250",
+"title": "Structure and Properties of Materials",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2024",
+"code": "PUP 301",
+"title": "Introduction to Urban Planning (L)",
+"cr": 3,
+"st": "Done",
+"notes": "Fills Upper L and the MAE 400 slot.",
+"alias": "MAE 400"
+},
+{
+"t": "Fall 2024",
+"code": "SOS 171",
+"title": "The Thread of Energy (SB, G)",
+"cr": 3,
+"st": "Done",
+"notes": "Counts as your second Energy HU/SB course and for Global awareness."
+},
+{
+"t": "Fall 2024",
+"code": "FSE 250",
+"title": "Grand Challenges Scholars Program Gold",
+"cr": 1,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Spring 2025",
+"code": "PHY 121",
+"title": "Physics I",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Spring 2025",
+"code": "PHY 122",
+"title": "Physics I Lab",
+"cr": 1,
+"st": "Done"
+},
+{
+"t": "Spring 2025",
+"code": "MAT 266",
+"title": "Calculus for Engineers II",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Spring 2025",
+"code": "MAT 242",
+"title": "Elementary Linear Algebra",
+"cr": 2,
+"st": "Done"
+},
+{
+"t": "Spring 2025",
+"code": "MAE 215",
+"title": "Intro to Programming in MATLAB",
+"cr": 1,
+"st": "Done"
+},
+{
+"t": "Spring 2025",
+"code": "FSE 301",
+"title": "Entrepreneurship and Value Creation",
+"cr": 3,
+"st": "Done",
+"notes": "Fills the Upper Division Technical Elective."
+},
+{
+"t": "Spring 2025",
+"code": "PPE 240",
+"title": "Yoga for Beginners",
+"cr": 1,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Fall 2025",
+"code": "PUP 190",
+"title": "Sustainable Cities (HU, G)",
+"cr": 3,
+"st": "Done",
+"notes": "First Energy HU/SB course."
+},
+{
+"t": "Fall 2025",
+"code": "MAT 267",
+"title": "Calculus for Engineers III",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2025",
+"code": "MAT 275",
+"title": "Modern Differential Equations",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2025",
+"code": "PHY 131",
+"title": "Physics II",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2025",
+"code": "PHY 132",
+"title": "Physics II Lab",
+"cr": 1,
+"st": "Done"
+},
+{
+"t": "Fall 2025",
+"code": "MAE 201",
+"title": "Statics",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Fall 2025",
+"code": "MAE 214",
+"title": "Computer Aided Engineering I",
+"cr": 1,
+"st": "Done"
+},
+{
+"t": "Spring 2026",
+"code": "EEE 202",
+"title": "Circuits I",
+"cr": 4,
+"st": "Done"
+},
+{
+"t": "Spring 2026",
+"code": "MAE 202",
+"title": "Dynamics",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Spring 2026",
+"code": "MAE 241",
+"title": "Thermodynamics",
+"cr": 3,
+"st": "Done"
+},
+{
+"t": "Spring 2026",
+"code": "FSE 350",
+"title": "Grand Challenges Scholars Program Maroon",
+"cr": 1,
+"st": "Done",
+"notes": "General elective."
+},
+{
+"t": "Spring 2026",
+"code": "MAE 213",
+"title": "Mechanics of Materials (first attempt)",
+"cr": 0,
+"st": "Retake",
+"notes": "D. Its 3 credits come off once the Fall 2026 repeat is processed, so it is counted as 0 here."
+},
+{
+"t": "Summer 2026",
+"code": "MAE 384",
+"title": "Advanced Math Methods for Engineers",
+"cr": 3,
+"st": "Done",
+"pre": "MAT 275, MAT 242, MAE 215",
+"co": "MAT 267",
+"notes": "Repeat of Spring 2026. Also fills the CS requirement."
+},
+{
+"t": "Fall 2026",
+"code": "MAE 213",
+"title": "Mechanics of Materials",
+"cr": 3,
+"st": "In progress",
+"pre": "MAE 201, MAT 275, PHY 122",
+"notes": "Repeat. Needs a C or better to take MEE 322 in Spring 2027."
+},
+{
+"t": "Fall 2026",
+"code": "MAE 242",
+"title": "Fluid Mechanics",
+"cr": 3,
+"st": "In progress",
+"pre": "MAE 201, MAT 267, MAT 275",
+"co": "MAE 202",
+"notes": "Gates MEE 340."
+},
+{
+"t": "Fall 2026",
+"code": "MAE 301",
+"title": "Applied Experimental Statistics",
+"cr": 3,
+"st": "In progress",
+"pre": "MAT 275, MAT 242, MAE 215, MAE 384, MAT 267"
+},
+{
+"t": "Fall 2026",
+"code": "MAE 318",
+"title": "System Dynamics and Control I",
+"cr": 3,
+"st": "In progress",
+"pre": "MAE 202, EEE 202, MAE 384, PHY 131, PHY 132, MAT 267",
+"co": "MAE 301",
+"notes": "Backup if not passed: retake Spring 2027, move MAE 417 to Fall 2027. Graduation stays May 2028."
+},
+{
+"t": "Fall 2026",
+"code": "GPH 210",
+"title": "Society and Environment",
+"cr": 3,
+"st": "Done",
+"notes": "A+. General elective per the audit."
+},
+{
+"t": "Fall 2026",
+"code": "PSY 101",
+"title": "Introduction to Psychology (SB)",
+"cr": 3,
+"st": "Done",
+"notes": "A+. Second SB course."
+},
+{
+"t": "Spring 2027",
+"code": "MAE 417",
+"title": "System Dynamics and Control II",
+"cr": 3,
+"pre": "MAE 318",
+"notes": "Registered. Offered fall and spring."
+},
+{
+"t": "Spring 2027",
+"code": "MEE 322",
+"title": "Structural Mechanics (with recitation)",
+"cr": 3,
+"pre": "MAT 267, MAE 213, MAE 384",
+"co": "MSE 250",
+"notes": "Registered. Gates MEE 323 and MEE 342."
+},
+{
+"t": "Spring 2027",
+"code": "MEE 324",
+"title": "Structural Mechanics Lab",
+"cr": 1,
+"co": "MEE 322",
+"notes": "Registered."
+},
+{
+"t": "Spring 2027",
+"code": "MEE 340",
+"title": "Heat Transfer",
+"cr": 3,
+"pre": "MAE 241, MAE 242, MAE 384",
+"notes": "Registered."
+},
+{
+"t": "Spring 2027",
+"code": "MSE 494",
+"title": "Adv. Materials Synthesis, Manufacturing, and Processing (Energy TE)",
+"cr": 3,
+"notes": "Registered. Fills the Energy TE (approved). Audit still lists it as unused: check that it moves to the Energy TE line once processed."
+},
+{
+"t": "Spring 2027",
+"code": "REL 321",
+"title": "Religion in America (HU, C, H)",
+"cr": 3,
+"notes": "Registered. Audit uses it for Upper Division HU/SB, Cultural (C) and Historical (H) awareness."
+},
+{
+"t": "Fall 2027",
+"code": "MEE 342",
+"title": "Principles of Mechanical Design",
+"cr": 3,
+"pre": "MEE 322, MSE 250, MAE 202",
+"co": "MEE 323",
+"notes": "Confirm it is offered in fall."
+},
+{
+"t": "Fall 2027",
+"code": "MEE 323",
+"title": "Computer Aided Engineering II",
+"cr": 2,
+"pre": "MAE 214, MEE 322",
+"notes": "Co-req of MEE 342."
+},
+{
+"t": "Fall 2027",
+"code": "MEE 445",
+"title": "Energy Systems Design I",
+"cr": 1,
+"pre": "ENG 101, MAE 301, MEE 324, MEE 340",
+"co": "MEE 482, MAE 400",
+"notes": "Fall only. Gates MEE 446.",
+"off": "Fall"
+},
+{
+"t": "Fall 2027",
+"code": "MEE 482",
+"title": "Intermediate Thermodynamics",
+"cr": 3,
+"pre": "MAE 241",
+"notes": "Fall only. Gates MEE 446.",
+"off": "Fall"
+},
+{
+"t": "Fall 2027",
+"code": "MEE 491",
+"title": "Experimental Mechanical Engineering",
+"cr": 2,
+"pre": "MEE 324, MEE 340, MAE 318, MAE 301, ENG 101",
+"co": "MEE 342",
+"notes": "2 credits confirmed by the audit."
+},
+{
+"t": "Spring 2028",
+"code": "MEE 446",
+"title": "Energy Systems Design II",
+"cr": 2,
+"pre": "MAE 400, MEE 445, MEE 482, MEE 342",
+"notes": "Spring only.",
+"off": "Spring"
+},
+{
+"t": "Open",
+"code": "L course",
+"title": "Literacy and Critical Inquiry (upper or lower)",
+"cr": 0,
+"notes": "Audit says NEEDS 3 hours. Likely filled by MEE 445/446 or MEE 491 if they carry L when you take them. Confirm with your advisor."
+}
+],
+"key": "me-major-map-v1"
+};
+
+/* ================= Core ================= */
+const REQ_TOTAL = 120, REQ_UPPER = 45;
+const KEY = PAGE.key || ("major-map-v1:"+location.pathname);
+const UIKEY = "major-map-ui";
+const STATUSES = ["Planned","In progress","Done"];
+const QUOTES = [
+  ["A journey of a thousand miles begins with a single step.","Lao Tzu"],
+  ["Success is the sum of small efforts, repeated day in and day out.","Robert Collier"],
+  ["The expert in anything was once a beginner.","Helen Hayes"],
+  ["It always seems impossible until it's done.","Nelson Mandela"],
+  ["The secret of getting ahead is getting started.","Mark Twain"],
+  ["Scientists study the world as it is; engineers create the world that has never been.","Theodore von Kármán"],
+  ["Don't watch the clock; do what it does. Keep going.","Sam Levenson"],
+];
+
+function alts(item){ return String(item).split(/\s+or\s+/i).map(normCode).filter(Boolean); }
+function list(s){ return (Array.isArray(s)?s:String(s||"").split(",")).map(x=>alts(x).join(" or ")).filter(Boolean); }
 function normCode(s){ s=(s||"").trim().toUpperCase().replace(/\s+/g," "); const m=s.match(/^([A-Z]{2,4})\s?(\d{3}[A-Z]?)$/); return m? m[1]+" "+m[2] : s; }
-function seedState(){
-  const courses = SEED.map((r,i)=>({id:"c"+i, sem:r[0], code:r[1], title:r[2], credits:r[3], status:r[4],
-    pre:list(r[5]), co:list(r[6]), notes:r[7]||"", upper:!!r[8], alias:list(r[9]), offered:r[10]||""}));
-  const semesters=[...new Set(courses.map(c=>c.sem))];
-  return {courses, semesters, nextId:courses.length};
+function isUpper(code){ const m=String(code).match(/\b(\d)\d\d\b/); return m? +m[1]>=3 : /^(UD |Upper|Energy TE|Tech Elective)/i.test(code); }
+function termName(n,start){ return (n%2? "Fall "+(start+(n-1)/2) : "Spring "+(start+n/2)); }
+function defaultStartYear(){ const d=new Date(); return d.getMonth()>=4? d.getFullYear() : d.getFullYear()-1; }
+function seedState(start){
+  start=start||PAGE.start||defaultStartYear();
+  const nm=t=>typeof t==="number"? termName(t,start) : t;
+  const courses=PAGE.courses.map((r,i)=>({id:"c"+i, sem:nm(r.t), code:r.code, title:r.title||"", credits:r.cr??3, status:r.st||"Planned",
+    pre:list(r.pre), co:list(r.co), notes:r.notes||"", alias:list(r.alias), offered:r.off||"", upper: r.up!=null? !!r.up : isUpper(r.code)}));
+  const semesters=[...new Set([...(PAGE.semesters||[]).map(nm), ...courses.map(c=>c.sem)])];
+  return {title:PAGE.title, courses, semesters, nextId:courses.length};
 }
 
-/* ---------- State, save, undo ---------- */
 let S; try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
 if(!S||!S.courses) S=seedState();
+if(!S.title) S.title=PAGE.title;
 const hist=[];
-function commit(mutator){ hist.push(JSON.stringify(S)); if(hist.length>60) hist.shift(); mutator(); save(); render(); }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ console.warn("Could not save in this browser:",e); } }
+function commit(fn){ hist.push(JSON.stringify(S)); if(hist.length>60) hist.shift(); fn(); save(); render(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function undo(){ if(!hist.length) return; S=JSON.parse(hist.pop()); save(); render(); }
+function ui(k,v){ let o={}; try{ o=JSON.parse(localStorage.getItem(UIKEY))||{}; }catch(e){} if(v===undefined) return o[k]; o[k]=v; try{ localStorage.setItem(UIKEY,JSON.stringify(o)); }catch(e){} }
 
-/* ---------- Semesters ---------- */
 function semKey(s){ if(s==="Open") return 1e9; const [t,y]=s.split(" "); return +y*10 + ({Spring:1,Summer:2,Fall:3}[t]||0); }
 function acadYear(s){ const [t,y]=s.split(" "); return t==="Fall"? +y : +y-1; }
-function sortedSems(){
-  const set=new Set(S.semesters); S.courses.forEach(c=>set.add(c.sem)); set.add("Open");
-  return [...set].sort((a,b)=>semKey(a)-semKey(b));
-}
+function sortedSems(){ const set=new Set(S.semesters); S.courses.forEach(c=>set.add(c.sem)); set.add("Open"); return [...set].sort((a,b)=>semKey(a)-semKey(b)); }
+function nextSemName(s){ const [t,y]=s.split(" "); return t==="Fall"? "Spring "+(+y+1) : "Fall "+y; }
 
-/* ---------- Prerequisite logic ---------- */
-function providers(code, self){
-  return S.courses.filter(c=>c!==self && c.status!=="Retake" && (c.code===code || (c.alias||[]).includes(code)));
-}
+function providers(code,self){ return S.courses.filter(c=>c!==self&&c.status!=="Retake"&&(c.code===code||(c.alias||[]).includes(code))); }
+function provAny(item,self){ return alts(item).flatMap(a=>providers(a,self)); }
 function checkCourse(c){
   const out=[];
   if(c.status==="Done"||c.status==="Retake"||c.sem==="Open") return out;
   const k=semKey(c.sem);
-  for(const p of c.pre){
-    const pr=providers(p,c);
+  for(const p of c.pre){ const pr=provAny(p,c);
     if(!pr.length) out.push(p+" is not in your plan");
-    else if(Math.min(...pr.map(x=>semKey(x.sem)))>=k) out.push(p+" must be finished before "+c.sem);
-  }
-  for(const p of c.co){
-    const pr=providers(p,c);
+    else if(Math.min(...pr.map(x=>semKey(x.sem)))>=k) out.push(p+" must be finished before "+c.sem); }
+  for(const p of c.co){ const pr=provAny(p,c);
     if(!pr.length) out.push(p+" (co-req) is not in your plan");
-    else if(Math.min(...pr.map(x=>semKey(x.sem)))>k) out.push(p+" (co-req) must be the same semester or earlier");
-  }
+    else if(Math.min(...pr.map(x=>semKey(x.sem)))>k) out.push(p+" (co-req) must be the same semester or earlier"); }
   if(c.offered && !c.sem.startsWith(c.offered)) out.push("Only offered in "+c.offered);
   return out;
 }
 function isNext(c){
   if(c.status!=="Planned"||c.sem==="Open") return false;
-  const ok=(code,allowProg)=>providers(code,c).some(x=>x.status==="Done"||(allowProg&&(x.status==="In progress"||x.sem===c.sem)));
+  const ok=(item,allowProg)=>provAny(item,c).some(x=>x.status==="Done"||(allowProg&&(x.status==="In progress"||x.sem===c.sem)));
   return c.pre.every(p=>ok(p,false)) && c.co.every(p=>ok(p,true));
 }
 function codesOf(c){ return [c.code,...(c.alias||[])]; }
+const sumCr=f=>S.courses.filter(f).reduce((a,c)=>a+(+c.credits||0),0);
 
-/* ---------- Rendering ---------- */
+/* "You are here": the semester with courses in progress, otherwise the first one with planned courses */
+function whereAmI(){
+  const sems=sortedSems().filter(s=>s!=="Open");
+  const now=sems.find(s=>S.courses.some(c=>c.sem===s&&c.status==="In progress"));
+  if(now) return {cur:now, taking:true};
+  return {cur:sems.find(s=>S.courses.some(c=>c.sem===s&&c.status==="Planned"))||null, taking:false};
+}
+
+/* ================= Rendering ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 
 function render(){
-  const sems=sortedSems();
-  const map=$("#map"); map.innerHTML="";
-  const problems=[];
-  // group by academic year
+  const W=whereAmI(); const curK=W.cur? semKey(W.cur) : 1e9;
+  const sems=sortedSems(); const map=$("#map"); map.innerHTML=""; const problems=[];
   const years=new Map();
   sems.filter(s=>s!=="Open").forEach(s=>{ const y=acadYear(s); if(!years.has(y)) years.set(y,[]); years.get(y).push(s); });
   const firstY=Math.min(...years.keys());
-  for(const [y,list] of years){
+  for(const [y,ls] of years){
     const box=document.createElement("section"); box.className="year";
     box.innerHTML=`<div class="yh">Year ${y-firstY+1} &nbsp;·&nbsp; ${y}–${String(y+1).slice(2)}</div><div class="terms"></div>`;
     const terms=box.querySelector(".terms");
-    terms.style.gridTemplateColumns=list.map(s=>s.startsWith("Summer")?"0.7fr":"1fr").join(" ");
-    list.forEach(s=>terms.appendChild(termCol(s,problems)));
+    terms.style.gridTemplateColumns=ls.map(s=>s.startsWith("Summer")?"0.7fr":"1fr").join(" ");
+    ls.forEach(s=>terms.appendChild(termCol(s,problems,W,curK)));
     map.appendChild(box);
   }
   const open=document.createElement("section"); open.className="open";
-  open.innerHTML=`<div class="yh">Unscheduled / open requirements</div>`;
-  const col=termCol("Open",problems); col.querySelector(".th").remove(); open.appendChild(col);
+  const nOpen=S.courses.filter(c=>c.sem==="Open").length;
+  open.innerHTML=`<div class="yh">📦 Still to plan ${nOpen?`— drag these into a semester`:`— empty, everything is placed 🎉`}</div>`;
+  const col=termCol("Open",problems,W,curK); col.querySelector(".th").remove(); open.appendChild(col);
   map.appendChild(open);
-  renderStats(); renderIssues(problems);
+  renderTitle(); renderHere(W); renderIssues(problems);
 }
 
-function termCol(sem,problems){
+function termCol(sem,problems,W,curK){
   const cs=S.courses.filter(c=>c.sem===sem);
-  const col=document.createElement("div"); col.className="term"+(sem.startsWith("Summer")?" summer":"");
+  const k=semKey(sem), isNow=sem===W.cur, isPast=sem!=="Open"&&k<curK;
+  const col=document.createElement("div"); col.className="term"+(isNow?" now":"")+(isPast?" past":"");
   const cr=cs.reduce((a,c)=>a+(+c.credits||0),0), up=cs.filter(c=>c.upper).reduce((a,c)=>a+(+c.credits||0),0);
-  col.innerHTML=`<div class="th">${esc(sem)}${cs.length?"":`<button class="rm" title="Remove empty semester">×</button>`}</div><div class="tb"></div>
+  const allDone=cs.length&&cs.every(c=>c.status==="Done"||c.status==="Retake");
+  const badge=isNow? `<span class="badge">📍 ${W.taking?"You are here":"Up next"}</span>` : (isPast&&allDone? `<span class="badge d">✓ done</span>`:"");
+  col.innerHTML=`<div class="th">${esc(sem)}${badge}${cs.length?"":`<button class="rm" title="Remove empty semester">×</button>`}</div><div class="tb"></div>
     <div class="tf"><span>${cr} credits${up?` · ${up} upper`:""}</span><button class="add" title="Add a course here">＋</button></div>`;
   const tb=col.querySelector(".tb");
   cs.forEach(c=>{ const iss=checkCourse(c); if(iss.length) problems.push([c,iss]); tb.appendChild(card(c,iss)); });
@@ -321,57 +841,64 @@ function termCol(sem,problems){
 }
 
 function card(c,iss){
-  const d=document.createElement("div");
-  d.className="card "+c.status.replace(" ","-")+(iss.length?" warn":"")+(isNext(c)?" isnext":"");
+  const d=document.createElement("div"); const nx=isNext(c);
+  d.className="card "+c.status.replace(" ","-")+(iss.length?" warn":"")+(nx?" isnext":"");
   d.dataset.id=c.id; d.draggable=true;
   const pre=[c.pre.length?"Pre: "+c.pre.join(", "):"", c.co.length?"Pre/Co: "+c.co.join(", "):""].filter(Boolean).join("; ");
   const tags=[];
-  if(c.status==="In progress") tags.push(`<span class="tag" style="background:var(--prog-b);color:#fff">In progress</span>`);
-  if(c.status==="Retake") tags.push(`<span class="tag" style="background:var(--retake-b);color:#fff">Retake</span>`);
+  if(c.status==="In progress") tags.push(`<span class="tag s">Taking now</span>`);
+  if(c.status==="Retake") tags.push(`<span class="tag r">Retake</span>`);
   if(c.offered) tags.push(`<span class="tag o">${esc(c.offered)} only</span>`);
   if(c.alias&&c.alias.length) tags.push(`<span class="tag">counts as ${esc(c.alias.join(", "))}</span>`);
   if(iss.length) tags.push(`<span class="tag w" title="${esc(iss.join("\n"))}">⚠ ${esc(iss[0])}${iss.length>1?" (+"+(iss.length-1)+")":""}</span>`);
-  if(isNext(c)) tags.push(`<span class="tag n">ready</span>`);
+  if(nx) tags.push(`<span class="tag n">ready</span>`);
   d.innerHTML=`${c.notes?`<span class="note" title="${esc(c.notes)}">📝</span>`:""}<button class="edit" title="Edit">✎</button>
     <div class="code">${esc(c.code)} (${c.credits})</div><div class="title">${esc(c.title)}</div>
     ${pre?`<div class="pre">${esc(pre)}</div>`:""}${tags.length?`<div class="tags">${tags.join("")}</div>`:""}`;
   d.title=c.notes?("Note: "+c.notes):"";
-  d.onclick=e=>{
-    if(e.target.closest(".edit")) return openEdit(c);
-    const i=STATUSES.indexOf(c.status);
-    commit(()=>{ c.status=STATUSES[(i+1)%STATUSES.length]; });
-  };
+  d.onclick=e=>{ if(e.target.closest(".edit")) return openEdit(c);
+    const i=STATUSES.indexOf(c.status); commit(()=>{ c.status=STATUSES[(i+1)%STATUSES.length]; }); };
   d.oncontextmenu=e=>{e.preventDefault(); openEdit(c);};
   d.ondragstart=e=>{ e.dataTransfer.setData("text/plain",c.id); clearHL(); };
-  d.onmouseenter=()=>highlight(c);
-  d.onmouseleave=clearHL;
+  d.onmouseenter=()=>highlight(c); d.onmouseleave=clearHL;
   return d;
 }
-
 function highlight(c){
-  const needs=new Set([...c.pre,...c.co]); const mine=codesOf(c);
-  document.body.classList.add("hl");
-  document.querySelectorAll(".card").forEach(el=>{
-    const o=S.courses.find(x=>x.id===el.dataset.id); if(!o) return;
+  const needs=new Set([...c.pre,...c.co].flatMap(alts)); const mine=codesOf(c);
+  document.querySelectorAll(".card").forEach(el=>{ const o=S.courses.find(x=>x.id===el.dataset.id); if(!o) return;
     el.classList.toggle("me",o===c);
     el.classList.toggle("need",o!==c&&o.status!=="Retake"&&codesOf(o).some(k=>needs.has(k)));
-    el.classList.toggle("unlock",o!==c&&[...o.pre,...o.co].some(k=>mine.includes(k)));
-  });
+    el.classList.toggle("unlock",o!==c&&[...o.pre,...o.co].flatMap(alts).some(k=>mine.includes(k))); });
 }
-function clearHL(){ document.body.classList.remove("hl"); document.querySelectorAll(".card").forEach(el=>el.classList.remove("me","need","unlock")); }
+function clearHL(){ document.querySelectorAll(".card").forEach(el=>el.classList.remove("me","need","unlock")); }
 
-function renderStats(){
-  const sum=f=>S.courses.filter(f).reduce((a,c)=>a+(+c.credits||0),0);
-  const tot=sum(()=>true), done=sum(c=>c.status==="Done"), prog=sum(c=>c.status==="In progress");
-  const plan=sum(c=>c.status==="Planned"), upper=sum(c=>c.upper), upDone=sum(c=>c.upper&&c.status==="Done");
-  const last=sortedSems().filter(s=>s!=="Open"&&S.courses.some(c=>c.sem===s&&c.status!=="Retake")).pop()||"—";
-  const pct=v=>Math.min(100,v/Math.max(REQ_TOTAL,tot)*100)+"%";
-  $("#stats").innerHTML=`
-    <span class="stat">Done <b class="ok">${done}</b> · In progress <b style="color:var(--prog-b)">${prog}</b> · Planned <b>${plan}</b></span>
-    <span class="bar" title="${done} done, ${prog} in progress, ${plan} planned"><span style="width:${pct(done)};background:var(--done-b)"></span><span style="width:${pct(prog)};background:var(--prog-b)"></span><span style="width:${pct(plan)};background:#b9bec7"></span></span>
-    <span class="stat">Total in plan <b class="${tot>=REQ_TOTAL?"ok":"bad"}">${tot}</b> / ${REQ_TOTAL}${tot<REQ_TOTAL?` <span class="bad">(short ${REQ_TOTAL-tot})</span>`:" ✓"}</span>
-    <span class="stat">Upper division <b class="${upper>=REQ_UPPER?"ok":"bad"}">${upper}</b> / ${REQ_UPPER}${upper>=REQ_UPPER?" ✓":""} <span style="color:var(--muted)">(${upDone} done)</span></span>
-    <span class="stat">Graduation term: <b>${esc(last)}</b></span>`;
+function renderTitle(){ const t=$("#title"); if(document.activeElement!==t) t.textContent=S.title||"My Major Map"; document.title=t.textContent; }
+
+function renderHere(W){
+  const done=sumCr(c=>c.status==="Done"), prog=sumCr(c=>c.status==="In progress"), plan=sumCr(c=>c.status==="Planned");
+  const tot=done+prog+plan, upper=sumCr(c=>c.upper&&c.status!=="Retake");
+  const pct=Math.min(100,Math.round(done/REQ_TOTAL*100));
+  const w=v=>Math.min(100,v/Math.max(REQ_TOTAL,tot)*100)+"%";
+  const sems=sortedSems().filter(s=>s!=="Open");
+  const curK=W.cur? semKey(W.cur):-1;
+  const nowC=W.cur? S.courses.filter(c=>c.sem===W.cur&&c.status!=="Retake") : [];
+  const nextSem=sems.find(s=>semKey(s)>curK&&S.courses.some(c=>c.sem===s&&c.status==="Planned"));
+  const nextC=nextSem? S.courses.filter(c=>c.sem===nextSem) : [];
+  const last=sems.filter(s=>S.courses.some(c=>c.sem===s&&c.status!=="Retake")).pop();
+  const left=sems.filter(s=>semKey(s)>=curK&&S.courses.some(c=>c.sem===s&&c.status!=="Done"&&c.status!=="Retake")).length;
+  const unplaced=S.courses.filter(c=>c.sem==="Open").length;
+  const chips=(cs,p)=>`<div class="chips">${cs.map(c=>`<span class="chip${p&&c.status==="In progress"?" p":""}" title="${esc(c.title)}">${esc(c.code)}</span>`).join("")}</div>`;
+  $("#here").innerHTML=`
+    <div class="box"><h3>✅ Progress</h3><div class="big ok">${pct}%</div>
+      <div class="bar" title="${done} done, ${prog} taking now, ${plan} planned"><span style="width:${w(done)};background:var(--done-b)"></span><span style="width:${w(prog)};background:var(--prog-b)"></span><span style="width:${w(plan)};background:#b9bec7"></span></div>
+      <b>${done}</b> of ${REQ_TOTAL} credits done${prog?` · <b style="color:var(--prog-b)">${prog}</b> in progress`:""}</div>
+    <div class="box"><h3>📍 ${W.taking?"You are here":"Up next"}</h3><div class="big">${esc(W.cur||"—")}</div>
+      ${W.cur? `${nowC.length} course${nowC.length===1?"":"s"} · ${nowC.reduce((a,c)=>a+(+c.credits||0),0)} credits`+chips(nowC,true) : "Add a semester to get started."}</div>
+    <div class="box"><h3>➡️ Next semester</h3><div class="big">${esc(nextSem||"—")}</div>
+      ${nextSem? `${nextC.length} course${nextC.length===1?"":"s"} planned · ${nextC.reduce((a,c)=>a+(+c.credits||0),0)} credits`+chips(nextC) : "Nothing planned after this yet."}</div>
+    <div class="box"><h3>🎓 Finish line</h3><div class="big">${esc(last||"—")}</div>
+      ${left} semester${left===1?"":"s"} to go${unplaced?` · <b class="bad">${unplaced} still to plan</b>`:""}<br>
+      Total <b class="${tot>=REQ_TOTAL?"ok":"bad"}">${tot}</b>/${REQ_TOTAL}${tot>=REQ_TOTAL?" ✓":""} · Upper div. <b class="${upper>=REQ_UPPER?"ok":"bad"}">${upper}</b>/${REQ_UPPER}${upper>=REQ_UPPER?" ✓":""}</div>`;
 }
 
 function renderIssues(problems){
@@ -383,41 +910,43 @@ function renderIssues(problems){
     if(n){ n.scrollIntoView({behavior:"smooth",block:"center"}); n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); }});
 }
 
-/* ---------- Edit dialog ---------- */
+/* ================= Edit dialog ================= */
 let editing=null;
 function openEdit(c,sem){
   editing=c; const f=$("#frm");
   $("#dTitle").textContent=c?"Edit "+c.code:"Add course";
-  f.sem.innerHTML=sortedSems().map(s=>`<option>${esc(s)}</option>`).join("");
+  f.sem.innerHTML=sortedSems().map(s=>`<option value="${esc(s)}">${s==="Open"?"Still to plan":esc(s)}</option>`).join("");
   const v=c||{code:"",title:"",credits:3,sem,status:"Planned",pre:[],co:[],alias:[],offered:"",upper:false,notes:""};
   f.code.value=v.code; f.title.value=v.title; f.credits.value=v.credits; f.sem.value=v.sem; f.status.value=v.status;
   f.pre.value=v.pre.join(", "); f.co.value=v.co.join(", "); f.alias.value=(v.alias||[]).join(", ");
   f.offered.value=v.offered||""; f.upper.checked=!!v.upper; f.notes.value=v.notes||"";
-  $("#dDel").style.display=c?"":"none";
-  $("#dlg").showModal(); f.code.focus();
+  $("#dDel").style.display=c?"":"none"; $("#dlg").showModal(); f.code.focus();
 }
-$("#frm").code.addEventListener("input",e=>{ if(!editing){ const m=e.target.value.match(/(\d)\d\d/); if(m) $("#frm").upper.checked=+m[1]>=3; }});
-$("#frm").onsubmit=()=>{
-  const f=$("#frm");
+$("#frm").code.addEventListener("input",e=>{ if(!editing) $("#frm").upper.checked=isUpper(e.target.value); });
+$("#frm").onsubmit=()=>{ const f=$("#frm");
   const data={code:normCode(f.code.value), title:f.title.value.trim(), credits:+f.credits.value||0, sem:f.sem.value, status:f.status.value,
     pre:list(f.pre.value), co:list(f.co.value), alias:list(f.alias.value), offered:f.offered.value, upper:f.upper.checked, notes:f.notes.value.trim()};
-  commit(()=>{ if(editing) Object.assign(editing,data); else S.courses.push({id:"c"+(S.nextId++),...data}); });
-};
+  commit(()=>{ if(editing) Object.assign(editing,data); else S.courses.push({id:"c"+(S.nextId++),...data}); }); };
 $("#dCancel").onclick=()=>$("#dlg").close();
 $("#dDel").onclick=()=>{ if(confirm("Delete "+editing.code+"?")){ const c=editing; commit(()=>{ S.courses=S.courses.filter(x=>x!==c); }); $("#dlg").close(); } };
 
-/* ---------- Semester dialog ---------- */
-$("#bAddSem").onclick=()=>{ const f=$("#frmSem"); const last=sortedSems().filter(s=>s!=="Open").pop();
+/* ================= Semesters ================= */
+$("#bAddSem").onclick=()=>{ const f=$("#frmSem"); const last=sortedSems().filter(s=>s!=="Open").pop()||("Spring "+defaultStartYear());
   const [t,y]=last.split(" "); f.term.value=t==="Fall"?"Spring":"Fall"; f.year.value=t==="Fall"?+y+1:+y; $("#dlgSem").showModal(); };
 $("#sCancel").onclick=()=>$("#dlgSem").close();
 $("#frmSem").onsubmit=()=>{ const f=$("#frmSem"); const s=f.term.value+" "+f.year.value; commit(()=>{ if(!S.semesters.includes(s)) S.semesters.push(s); }); };
 
-/* ---------- Toolbar ---------- */
+/* ================= Toolbar ================= */
 $("#bNext").onclick=e=>{ document.body.classList.toggle("shownext"); e.currentTarget.classList.toggle("on"); };
 $("#bUndo").onclick=undo;
-document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.target.closest("input,textarea")){ e.preventDefault(); undo(); }});
+document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.target.closest("input,textarea,[contenteditable]")){ e.preventDefault(); undo(); }});
 $("#bPrint").onclick=()=>window.print();
-$("#bReset").onclick=()=>{ if(confirm("Reset everything to the original Excel data? (You can Undo right after.)")) commit(()=>{ S=seedState(); }); };
+$("#bReset").title=PAGE.askStart?"Start over with a blank map":"Start over from the original map";
+$("#bReset").onclick=()=>{
+  if(PAGE.askStart){ const y=prompt("Start over with a blank map.\nYear of your first Fall semester:", defaultStartYear()); if(y===null) return;
+    if(!/^\d{4}$/.test(y.trim())) return alert("Please type a 4-digit year, like 2025."); commit(()=>{ S=seedState(+y); }); }
+  else if(confirm("Start over from the original map? Your changes will be replaced. (You can Undo right after.)")) commit(()=>{ S=seedState(); });
+};
 function download(name,text,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
 const stamp=()=>new Date().toISOString().slice(0,10);
 $("#bExport").onclick=()=>download(`major-map-backup-${stamp()}.json`,JSON.stringify(S,null,1),"application/json");
@@ -425,128 +954,93 @@ $("#bImport").onclick=()=>$("#fileIn").click();
 $("#fileIn").onchange=e=>{ const file=e.target.files[0]; if(!file) return; file.text().then(t=>{
   try{ const d=JSON.parse(t); if(!Array.isArray(d.courses)) throw 0; commit(()=>{ S=d; }); }catch(_){ alert("That file isn't a major map backup."); }
   e.target.value=""; }); };
-$("#bCsv").onclick=()=>{
-  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+$("#bCsv").onclick=()=>{ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const rows=[["Semester","Course","Title","Credits","Status","Prerequisites (Pre / Pre-Co)","300+ level","Notes"]];
-  [...S.courses].sort((a,b)=>semKey(a.sem)-semKey(b.sem)).forEach(c=>rows.push([c.sem,c.code,c.title,c.credits,c.status,
+  [...S.courses].sort((a,b)=>semKey(a.sem)-semKey(b.sem)).forEach(c=>rows.push([c.sem==="Open"?"Still to plan":c.sem,c.code,c.title,c.credits,c.status,
     c.pre.join(", ")+(c.co.length?" / "+c.co.join(", "):""),c.upper?"TRUE":"FALSE",c.notes]));
-  download(`ME Degree Plan ${stamp()}.csv`,"﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv");
-};
+  download(`Major Map ${stamp()}.csv`,"﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv"); };
+$("#title").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); }});
+$("#title").addEventListener("blur",e=>{ const t=e.target.textContent.trim(); if(t&&t!==S.title) commit(()=>{ S.title=t; }); else renderTitle(); });
 
-render();
-</script>
-<!--IMPORTER-DIALOG-->
-<dialog id="dlgImp" style="width:min(860px,96vw)"><div style="padding:18px 20px">
-  <h2 style="margin:0 0 6px;font-size:17px">📋 Import my transcript</h2>
-  <div style="font-size:13px;margin-bottom:8px">
-    Open your <b>unofficial transcript</b> or <b>degree audit</b>, select all the text (Ctrl+A), copy it (Ctrl+C), and paste it below (Ctrl+V).<br>
-    🔒 <b>Private:</b> this is read only inside your browser. Nothing is uploaded or sent anywhere.
-  </div>
-  <textarea id="impText" rows="9" style="width:100%;font:13px/1.35 Consolas,monospace;padding:6px;border:1px solid #c5cad3;border-radius:5px" placeholder="Fall 2024&#10;MAT 265  Calculus for Engineers I   3.000  3.000  B   9.000&#10;CHM 114  General Chemistry for Engineers   4.000  4.000  A  16.000&#10;Spring 2025&#10;PHY 121  University Physics I   3.000  0.000  (in progress)"></textarea>
-  <div class="btns" style="justify-content:flex-start;margin-top:8px">
-    <button type="button" class="pri" id="impRead">Read transcript</button>
-    <span id="impMsg" style="font-size:13px;align-self:center"></span>
-  </div>
-  <div id="impPrev" style="max-height:45vh;overflow:auto;margin-top:10px"></div>
-  <div class="btns">
-    <button type="button" id="impCancel">Cancel</button>
-    <button type="button" class="pri" id="impApply" disabled>Apply to my map</button>
-  </div>
-</div></dialog>
-<!--/IMPORTER-DIALOG-->
-<!--IMPORTER-SCRIPT-->
-<script>
-/* ---------- Transcript importer (runs only in this browser; nothing is sent anywhere) ---------- */
+/* help box: open on first visit, then remember */
+const hb=$("#helpBox"); hb.open = ui("helpOpen")!==false; hb.addEventListener("toggle",()=>ui("helpOpen",hb.open));
+/* quote of the visit */
+{ const q=QUOTES[Math.floor(Math.random()*QUOTES.length)]; $("#quote").innerHTML=`“${esc(q[0])}” <b>— ${esc(q[1])}</b>`; }
+
+/* ================= Transcript import (in-browser only) ================= */
 (function(){
-  const $=s=>document.querySelector(s);
-  const escI=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   const GRADE=/^(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|E|F|EN|EU|XE|W|I|IP|P|Y|CR|NR|T|TR|X)$/;
   const DONE=/^(A\+|A-|A|B\+|B-|B|C\+|C-|C|P|Y|CR|T|TR)$/, RETAKE=/^(D\+|D-|D|E|F|EN|EU|XE)$/;
   const SKIPLINE=/select from|needs:|prereq|pre:|co-?req|not (yet )?taken|still needed/i;
   const PROG=/in progress|enrolled|registered|current|\bIP\b/i;
-  const toKey=t=>{ const [x,y]=t.split(" "); return +y*10+({Spring:1,Summer:2,Fall:3}[x]||0); };
-
+  const cap=s=>s[0].toUpperCase()+s.slice(1).toLowerCase();
   function findTerm(line){
     let m=line.match(/\b(Fall|Spring|Summer)\s*(?:Semester\s*)?(\d{4})\b/i); if(m) return cap(m[1])+" "+m[2];
     m=line.match(/\b(\d{4})\s+(Fall|Spring|Summer)\b/i); if(m) return cap(m[2])+" "+m[1];
     m=line.match(/\b(FA|SP|SU)\s?(\d{2})\b/); if(m) return ({FA:"Fall",SP:"Spring",SU:"Summer"})[m[1]]+" 20"+m[2];
     return "";
   }
-  const cap=s=>s[0].toUpperCase()+s.slice(1).toLowerCase();
-
   function parse(text){
     const rows=[]; let term="";
     for(const raw of text.split(/\r?\n/)){
       const line=raw.replace(/\t/g,"  ").trim(); if(!line) continue;
-      const cm=line.match(/\b([A-Z]{3,4})\s?(\d{3}[A-Z]?)\b/);
-      const lt=findTerm(line);
+      const cm=line.match(/\b([A-Z]{3,4})\s?(\d{3}[A-Z]?)\b/); const lt=findTerm(line);
       if(!cm){ if(lt) term=lt; continue; }
       if(SKIPLINE.test(line)) continue;
-      const code=cm[1]+" "+cm[2];
-      const rest=line.slice(cm.index+cm[0].length);
-      const toks=rest.split(/\s+/).filter(Boolean);
-      let firstNum=toks.findIndex(t=>/^\d{1,2}(\.\d+)?$/.test(t)&&+t<=12);
-      let credits=firstNum>=0? Math.round(+toks[firstNum]) : null;
-      let grade="", gi=-1;
-      if(firstNum>=0){ for(let i=firstNum+1;i<toks.length;i++){ const g=toks[i].replace(/[(),]/g,""); if(GRADE.test(g)){ grade=g; gi=i; break; } } }
+      const code=cm[1]+" "+cm[2], toks=line.slice(cm.index+cm[0].length).split(/\s+/).filter(Boolean);
+      const firstNum=toks.findIndex(t=>/^\d{1,2}(\.\d+)?$/.test(t)&&+t<=12);
+      let credits=firstNum>=0? Math.round(+toks[firstNum]) : null, grade="", gi=-1;
+      if(firstNum>=0) for(let i=firstNum+1;i<toks.length;i++){ const g=toks[i].replace(/[(),]/g,""); if(GRADE.test(g)){ grade=g; gi=i; break; } }
       if(!grade){ const last=toks[toks.length-1]||""; if(GRADE.test(last)&&last.length<=2&&last!=="I") grade=last; }
       let title=(firstNum>=0? toks.slice(0,firstNum): toks).join(" ").replace(/\b(Fall|Spring|Summer)\s*\d{4}\b/ig,"").replace(/\s{2,}/g," ").trim();
       if(!title&&gi>=0) title=toks.slice(gi+1).filter(x=>!/^[\d.]+$/.test(x)).join(" ");
-      const t=lt||term;
-      let status;
+      const t=lt||term; let status;
       if(grade==="IP"||grade==="I") status="In progress";
       else if(DONE.test(grade)) status="Done";
       else if(RETAKE.test(grade)) status="Retake";
       else if(grade==="W"||grade==="NR"||grade==="X") status="Skip";
       else if(PROG.test(line)||(t&&credits!=null)) status="In progress";
-      else continue; // a course mentioned without grade or term (e.g. a requirement list) — ignore
+      else continue;
       if(credits===0&&status!=="In progress") credits=null;
       rows.push({code,title,credits,grade,term:t,status,use:status!=="Skip"});
     }
     return rows;
   }
-
   let rows=[];
+  const toKey=t=>semKey(t);
   function preview(){
     const has=code=>S.courses.some(c=>c.code===code||(c.alias||[]).includes(code));
-    $("#impPrev").innerHTML=rows.length? `<table style="width:100%;border-collapse:collapse;font-size:13px">
-      <tr style="background:#eef0f3;text-align:left"><th style="padding:4px">Use</th><th>Course</th><th>Title</th><th>Term</th><th>Grade</th><th>Credits</th><th>Status</th><th>On your map?</th></tr>`+
-      rows.map((r,i)=>`<tr style="border-top:1px solid #dde1e6">
-        <td style="padding:3px 4px"><input type="checkbox" data-i="${i}" data-f="use" ${r.use?"checked":""}></td>
-        <td><b>${escI(r.code)}</b></td><td>${escI(r.title)}</td><td>${escI(r.term||"—")}</td><td>${escI(r.grade||"—")}</td><td>${r.credits??"—"}</td>
+    $("#impPrev").innerHTML=rows.length? `<table><tr><th>Use</th><th>Course</th><th>Title</th><th>Term</th><th>Grade</th><th>Credits</th><th>Status</th><th>On your map?</th></tr>`+
+      rows.map((r,i)=>`<tr><td><input type="checkbox" data-i="${i}" data-f="use" ${r.use?"checked":""}></td>
+        <td><b>${esc(r.code)}</b></td><td>${esc(r.title)}</td><td>${esc(r.term||"—")}</td><td>${esc(r.grade||"—")}</td><td>${r.credits??"—"}</td>
         <td><select data-i="${i}" data-f="status">${["Done","In progress","Retake","Planned","Skip"].map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select></td>
         <td>${has(r.code)?"✓ update it":"＋ add new card"}</td></tr>`).join("")+`</table>
-      <div style="font-size:12px;margin-top:6px">Grades: A–C, P, Y → Done · D, E → Retake (most major courses need a C or better) · W → skipped · no grade yet → In progress. Change anything before applying.</div>` : "";
+      <div style="font-size:12px;margin-top:6px">Grades: A–C, P, Y → Done · D, E → Retake (most major courses need a C or better) · W → skipped · no grade yet → Taking now. Change anything before applying.</div>` : "";
     $("#impPrev").querySelectorAll("[data-i]").forEach(el=>el.onchange=()=>{ const r=rows[+el.dataset.i];
       if(el.dataset.f==="use") r.use=el.checked; else { r.status=el.value; if(r.status==="Skip"){ r.use=false; preview(); } } });
     $("#impApply").disabled=!rows.length;
   }
-
   $("#bImp").onclick=()=>{ rows=[]; $("#impText").value=""; $("#impMsg").textContent=""; preview(); $("#dlgImp").showModal(); $("#impText").focus(); };
   $("#impCancel").onclick=()=>$("#dlgImp").close();
   $("#impRead").onclick=()=>{ rows=parse($("#impText").value);
     $("#impMsg").textContent=rows.length? `Found ${rows.length} course${rows.length>1?"s":""}. Check the list, then click “Apply to my map”.` : "No courses found. Make sure the text has course codes like “MAT 265” with a grade or a term."; preview(); };
   $("#impApply").onclick=()=>{
-    const use=rows.filter(r=>r.use&&r.status!=="Skip");
-    if(!use.length) return;
-    // group attempts of the same course; the latest attempt updates the map card
+    const use=rows.filter(r=>r.use&&r.status!=="Skip"); if(!use.length) return;
     const by=new Map(); use.forEach((r,i)=>{ r.ord=r.term?toKey(r.term):1e6+i; if(!by.has(r.code)) by.set(r.code,[]); by.get(r.code).push(r); });
     let upd=0, add=0;
     commit(()=>{
-      // fresh map (nothing marked yet)? start it at the student's first semester so the plan lines up with the transcript
       const terms=use.filter(r=>r.term).map(r=>r.term).sort((a,b)=>toKey(a)-toKey(b));
-      if(terms.length && S.courses.every(c=>c.status==="Planned") && typeof seedState==="function" && seedState.length>=1){
-        const [t,y]=terms[0].split(" "); const keepTitle=S.title; S=seedState(t==="Fall"? +y : +y-1); if(keepTitle) S.title=keepTitle; }
-      const newCard=(r,extra)=>{ const n=(r.code.match(/\d{3}/)||["0"])[0];
-        S.courses.push({id:"c"+(S.nextId++), code:r.code, title:(r.title||r.code)+(extra||""), credits:r.credits??3, sem:r.term||"Open",
-          status:r.status, pre:[], co:[], alias:[], offered:"", upper:+n>=300, notes:r.grade?"Grade: "+r.grade:"Imported from transcript"}); add++; };
-      for(const [code,list] of by){
-        list.sort((a,b)=>a.ord-b.ord); const latest=list.pop();
+      if(terms.length && PAGE.askStart && S.courses.every(c=>c.status==="Planned")){
+        const [t,y]=terms[0].split(" "); const keep=S.title; S=seedState(t==="Fall"? +y : +y-1); S.title=keep; }
+      const newCard=(r,extra)=>{ S.courses.push({id:"c"+(S.nextId++), code:r.code, title:(r.title||r.code)+(extra||""), credits:r.credits??3, sem:r.term||"Open",
+          status:r.status, pre:[], co:[], alias:[], offered:"", upper:isUpper(r.code), notes:r.grade?"Grade: "+r.grade:"Imported from transcript"}); add++; };
+      for(const [code,ls] of by){
+        ls.sort((a,b)=>a.ord-b.ord); const latest=ls.pop();
         const target=S.courses.find(c=>c.code===code&&c.status!=="Retake")||S.courses.find(c=>c.code===code)||S.courses.find(c=>(c.alias||[]).includes(code));
         if(target){ target.status=latest.status; if(latest.term) target.sem=latest.term; if(latest.credits!=null&&latest.status!=="Retake") target.credits=latest.credits;
           if(latest.grade) target.notes=("Grade: "+latest.grade+". "+(target.notes||"").replace(/^Grade: [^.]*\. ?/,"")).trim(); upd++; }
         else newCard(latest);
-        list.forEach(r=>{ r.credits=0; newCard(r," (earlier attempt)"); });
+        ls.forEach(r=>{ r.credits=0; newCard(r," (earlier attempt)"); });
       }
       use.forEach(r=>{ if(r.term&&!S.semesters.includes(r.term)) S.semesters.push(r.term); });
     });
@@ -554,7 +1048,100 @@ render();
     alert(`Done! Updated ${upd} course${upd===1?"":"s"} on your map and added ${add} new card${add===1?"":"s"}.\n\nTip: if an added course fills a placeholder slot (like HU/SB or Elective), delete that slot with ✎ → Delete. Undo is available if something looks wrong.`);
   };
 })();
+
+/* ================= ASU curriculum checksheet import (in-browser only) ================= */
+(function(){
+  const CODE=/^([A-Z]{3,4})\s?(\d{3}[A-Z]?)\b\s*(.*)$/;
+  // a pasted checksheet line ends with "[grade] credits", e.g. "Circuits I	C	4"
+  function tail(s){ const m=s.match(/^(.*?)(?:\s+(A|B|C|D)\b)?\s+(\d{1,2})\s*$/); return m? {text:m[1].trim(),credits:+m[3]} : {text:s.trim(),credits:null}; }
+  function parse(text){
+    const groups=[]; let g=null, mode="", lastText="", section="";
+    let lines=text.split(/\r?\n/).map(l=>l.replace(/ /g," ").trim());
+    const hdr=lines.findIndex(l=>/^Requirement\b.*credit/i.test(l)); if(hdr>=0) lines=lines.slice(hdr+1);
+    for(const line of lines){
+      if(!line) continue;
+      if(/^OR$/i.test(line)){ mode="or"; continue; }
+      if(/^AND$/i.test(line)){ mode="and"; continue; }
+      if(/^(Requirement|Notes:|Already an ASU|Students should|All baccalaureate|All undergraduate|General studies designations|Mathematics Placement|Check:)/i.test(line)){ if(/^Notes:/i.test(line)) break; continue; }
+      const m=line.match(CODE);
+      if(m && !/^ASU 101-/.test(line) && !/^(or|and)\b/i.test(m[3])){
+        const code=m[1]+" "+m[2]; const t=tail(m[3]);
+        if(mode==="or"&&g) g.options.push([{code,title:t.text}]);
+        else if(mode==="and"&&g) g.options[g.options.length-1].push({code,title:t.text});
+        else { g={options:[[{code,title:t.text}]],credits:null,section}; groups.push(g); }
+        if(t.credits!=null) g.credits=t.credits;
+        mode=""; continue;
+      }
+      const am=line.match(/^ASU 101-?\w*\s+(.*?)\s+(\d)\s*$/); if(am){ groups.push({options:[[{code:"ASU 101",title:am[1]}]],credits:+am[2],section}); mode=""; continue; }
+      // a line with only "[grade] credits" belongs to the text line before it (e.g. a technical elective slot)
+      const om=line.match(/^(?:(A|B|C|D)\s+)?(\d{1,2})$/);
+      if(om&&lastText){ groups.push({options:[[{code:lastText.slice(0,40),title:lastText,placeholder:true}]],credits:+om[2],section}); lastText=""; mode=""; continue; }
+      const t=tail(line);
+      if(t.credits!=null&&!/\d{3}/.test(t.text)&&t.text.length>3){ groups.push({options:[[{code:t.text.slice(0,40),title:t.text,placeholder:true}]],credits:t.credits,section}); lastText=""; continue; }
+      lastText=line; section=line; mode="";
+    }
+    return groups.filter(g=>g.options[0].length);
+  }
+  const onMap=code=>S.courses.find(c=>c.code===code||(c.alias||[]).includes(code)||(c.code.toLowerCase()===code.toLowerCase()));
+  // elective slots: match by key words ("Energy Technical Elective" <-> card titled "Energy Technical Elective")
+  const STOP=new Set(["upper","division","and","the","of","a","in","mechanical","engineering","environment","requirement","requirements","course","courses"]);
+  const words=s=>String(s).toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).map(w=>w.replace(/s$/,"")).filter(w=>w.length>1&&!STOP.has(w));
+  function slotMatch(title,used){ const w=words(title); if(!w.length) return null;
+    return S.courses.find(c=>!used.has(c)&&!/\d{3}/.test(c.code)&&(()=>{ const cw=new Set(words(c.title+" "+c.code)); return w.every(x=>cw.has(x)); })()); }
+  let groups=[];
+  function preview(){
+    $("#reqPrev").innerHTML=groups.length? `<table><tr><th>Add</th><th>Requirement</th><th>Credits</th><th>On your map?</th></tr>`+
+      groups.map((g,i)=>{ const opts=g.options.map(o=>o.map(x=>x.placeholder? esc(x.title) : `<b>${esc(x.code)}</b> ${esc(x.title)}`).join(" + ")).join(" <i>or</i> ");
+        return `<tr><td><input type="checkbox" data-i="${i}" ${g.found?"":"checked"} ${g.found?"disabled":""}></td><td>${opts}</td><td>${g.credits??"—"}</td>
+          <td>${g.found? `✓ yes (${esc(g.found)})` : `<b>＋ will add</b>`}</td></tr>`; }).join("")+`</table>` : "";
+    $("#reqPrev").querySelectorAll("[data-i]").forEach(el=>el.onchange=()=>{ groups[+el.dataset.i].use=el.checked; });
+    $("#reqApply").disabled=!groups.some(g=>g.use);
+  }
+  $("#bReq").onclick=()=>{ groups=[]; $("#reqText").value=""; $("#reqMsg").textContent=""; preview(); $("#dlgReq").showModal(); $("#reqText").focus(); };
+  $("#reqCancel").onclick=()=>$("#dlgReq").close();
+  $("#reqRead").onclick=()=>{
+    groups=parse($("#reqText").value);
+    const used=new Set();
+    groups.forEach(g=>{
+      const o0=g.options[0][0];
+      if(o0.placeholder){ const c=slotMatch(o0.title,used); if(c) used.add(c); g.found=c? c.code : ""; }
+      else { const hit=g.options.find(o=>o.every(x=>onMap(x.code))); g.found=hit? hit.map(x=>onMap(x.code).code).join(" + ") : ""; }
+      g.use=!g.found; });
+    const miss=groups.filter(g=>!g.found).length;
+    $("#reqMsg").textContent=groups.length? `Found ${groups.length} requirements. ${miss? miss+" not on your map yet.":"Your map already has all of them 🎉"}` : "No requirements found. Copy the whole checksheet page and paste it again.";
+    preview();
+  };
+  $("#reqApply").onclick=()=>{
+    const add=[];
+    groups.filter(g=>g.use).forEach(g=>{ const opt=g.options[0]; const others=g.options.slice(1).map(o=>o.map(x=>x.code).join(" + "));
+      const per=g.credits!=null? Math.max(1,Math.round(g.credits/opt.length)) : 3;
+      opt.forEach(x=>{ if(!onMap(x.code)) add.push({code:x.placeholder? x.title : x.code, title:x.placeholder? (g.section&&g.section!==x.title? g.section : "Requirement") : x.title, credits:per,
+        notes:"From the ASU curriculum checksheet (min. grade C)."+(others.length?" Other options: "+others.join(" or ")+".":"")}); }); });
+    if(!add.length) return $("#dlgReq").close();
+    const spread=$("#reqSpread").checked;
+    commit(()=>{
+      const lvl=c=>{ const m=c.code.match(/\d{3}/); return m? +m[0] : (isUpper(c.code)?350:250); };
+      add.sort((a,b)=>lvl(a)-lvl(b));
+      const W=whereAmI(); const curK=W.cur? semKey(W.cur) : -1;
+      let future=sortedSems().filter(s=>s!=="Open"&&!s.startsWith("Summer")&&semKey(s)>curK);
+      const load=s=>S.courses.filter(c=>c.sem===s).reduce((a,c)=>a+(+c.credits||0),0);
+      add.forEach(a=>{
+        let sem="Open";
+        if(spread){
+          sem=future.find(s=>load(s)+a.credits<=16);
+          if(!sem){ const lastS=sortedSems().filter(s=>s!=="Open").pop()||("Spring "+defaultStartYear()); sem=nextSemName(lastS.startsWith("Summer")?"Spring "+lastS.split(" ")[1]:lastS);
+            S.semesters.push(sem); future.push(sem); }
+        }
+        S.courses.push({id:"c"+(S.nextId++), code:normCode(a.code), title:a.title, credits:a.credits, sem, status:"Planned",
+          pre:[], co:[], alias:[], offered:"", upper:isUpper(a.code)||isUpper(a.title), notes:a.notes});
+      });
+    });
+    $("#dlgReq").close();
+    alert(`Added ${add.length} required course${add.length===1?"":"s"} ${spread?"to your upcoming semesters":"to “Still to plan”"}.\n\nDrag them to the semester you want. ASU's checksheet doesn't include prerequisites. Add them with ✎ if you want warnings for these courses. General Studies (HU, SB, etc.) aren't on the checksheet, so check those with your degree audit.`);
+  };
+})();
+
+render();
 </script>
-<!--/IMPORTER-SCRIPT-->
 </body>
 </html>
