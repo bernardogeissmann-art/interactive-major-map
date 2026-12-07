@@ -181,7 +181,7 @@
     <span class="sep"></span>
     <button id="bExport" title="Save a backup file">💾 Save backup</button>
     <button id="bImport" title="Load a backup file">📂 Load backup</button>
-    <button id="bCsv" title="Export to a CSV you can open in Excel">📊 Excel (CSV)</button>
+    <button id="bCsv" title="Download a formatted Excel file of your map">📊 Excel</button>
     <button id="bPrint">🖨 Print</button>
     <button id="bReset">⟲ Reset</button>
     <input type="file" id="fileIn" accept=".json" hidden>
@@ -954,11 +954,149 @@ $("#bImport").onclick=()=>$("#fileIn").click();
 $("#fileIn").onchange=e=>{ const file=e.target.files[0]; if(!file) return; file.text().then(t=>{
   try{ const d=JSON.parse(t); if(!Array.isArray(d.courses)) throw 0; commit(()=>{ S=d; }); }catch(_){ alert("That file isn't a major map backup."); }
   e.target.value=""; }); };
-$("#bCsv").onclick=()=>{ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-  const rows=[["Semester","Course","Title","Credits","Status","Prerequisites (Pre / Pre-Co)","300+ level","Notes"]];
-  [...S.courses].sort((a,b)=>semKey(a.sem)-semKey(b.sem)).forEach(c=>rows.push([c.sem==="Open"?"Still to plan":c.sem,c.code,c.title,c.credits,c.status,
-    c.pre.join(", ")+(c.co.length?" / "+c.co.join(", "):""),c.upper?"TRUE":"FALSE",c.notes]));
-  download(`Major Map ${stamp()}.csv`,"﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv"); };
+/* ================= Excel (.xlsx) export, built in the browser ================= */
+const XLSX=(()=>{
+  // --- tiny zip writer (stored, no compression) ---
+  const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+  const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  function zip(files){
+    const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+    const u16=v=>[v&255,(v>>8)&255], u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+    for(const [name,text] of files){
+      const nm=enc.encode(name), data=enc.encode(text), crc=crc32(data);
+      const head=[...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nm.length),...u16(0)];
+      parts.push(new Uint8Array([...u32(0x04034b50),...head]),nm,data);
+      cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...head,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+      off+=30+nm.length+data.length;
+    }
+    const cenLen=cen.reduce((a,b)=>a+b.length,0);
+    return new Blob([...parts,...cen,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cenLen),...u32(off),...u16(0)])],
+      {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+  const x=s=>String(s??"").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const col=n=>{ let s=""; n++; while(n){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+  // style ids (see styles.xml below)
+  const ST={def:0,title:1,bold:2,year:3,sem:4,Done:5,"In progress":6,Planned:7,Retake:8,foot:9,th:10,td:11,now:12,empty:13,num:14,sub:15,tdc:16};
+  const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="18"/><color rgb="FF1F2A44"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF333333"/><name val="Calibri"/></font></fonts>
+<fills count="10"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFDDE1E7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC8EFC9"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFCFE3FF"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFE0C2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F2A44"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF3F4F6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F6FDF"/></patternFill></fill></fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>
+<border><left style="thin"><color rgb="FF6B7280"/></left><right style="thin"><color rgb="FF6B7280"/></right><top style="thin"><color rgb="FF6B7280"/></top><bottom style="thin"><color rgb="FF6B7280"/></bottom><diagonal/></border>
+<border><left style="medium"><color rgb="FF2B2B2B"/></left><right style="medium"><color rgb="FF2B2B2B"/></right><top style="medium"><color rgb="FF2B2B2B"/></top><bottom style="medium"><color rgb="FF2B2B2B"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="17">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="3" fillId="7" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="3" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+<dxfs count="4"><dxf><fill><patternFill><bgColor rgb="FFC8EFC9"/></patternFill></fill></dxf><dxf><fill><patternFill><bgColor rgb="FFCFE3FF"/></patternFill></fill></dxf><dxf><fill><patternFill><bgColor rgb="FFFFE0C2"/></patternFill></fill></dxf><dxf><font><b/></font></dxf></dxfs>
+</styleSheet>`;
+  // a sheet = rows of cells {v, s, f(formula), n(number)}; returns worksheet XML
+  function sheet(rows,{cols=[],merges=[],heights={},freeze=0,filter="",extra="",fit=false}={}){
+    const cx=(c,r,i)=>{ if(c==null) return ""; const ref=col(i)+r; const s=c.s?` s="${c.s}"`:"";
+      if(c.f!=null) return `<c r="${ref}"${s}><f>${x(c.f)}</f><v>${c.v??0}</v></c>`;
+      if(typeof c.v==="number") return `<c r="${ref}"${s}><v>${c.v}</v></c>`;
+      if(c.v==null||c.v==="") return `<c r="${ref}"${s}/>`;
+      return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`; };
+    const data=rows.map((row,ri)=>{ const r=ri+1; const h=heights[r]? ` ht="${heights[r]}" customHeight="1"`:"";
+      return `<row r="${r}"${h}>${(row||[]).map((c,i)=>cx(c,r,i)).join("")}</row>`; }).join("");
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+${fit?'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>':""}<sheetViews><sheetView workbookViewId="0" showGridLines="0">${freeze?`<pane ySplit="${freeze}" topLeftCell="A${freeze+1}" activePane="bottomLeft" state="frozen"/>`:""}</sheetView></sheetViews>
+${cols.length?`<cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`:""}
+<sheetData>${data}</sheetData>${filter?`<autoFilter ref="${filter}"/>`:""}
+${merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:""}${extra}
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>${fit?'<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>':""}
+</worksheet>`;
+  }
+  function build(){
+    const W=whereAmI(); const curK=W.cur? semKey(W.cur):1e9;
+    const done=sumCr(c=>c.status==="Done"), prog=sumCr(c=>c.status==="In progress"), plan=sumCr(c=>c.status==="Planned");
+    const sems=sortedSems().filter(s=>s!=="Open");
+    const last=sems.filter(s=>S.courses.some(c=>c.sem===s&&c.status!=="Retake")).pop()||"—";
+    const years=new Map(); sems.forEach(s=>{ const y=acadYear(s); if(!years.has(y)) years.set(y,[]); years.get(y).push(s); });
+    const firstY=Math.min(...years.keys());
+    const NC=Math.max(2,...[...years.values()].map(l=>l.length));
+    const CW=NC>2?36:44, lines=t=>t.split("\n").reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(CW-4))),0), hgt=t=>lines(t)*15+6;
+    const cardTxt=c=>`${c.code} (${c.credits})\n${c.title}`+(c.status==="In progress"?"\n▶ taking now":"")+(c.status==="Retake"?"\n↺ retake":"")+(checkCourse(c).length?"\n⚠ "+checkCourse(c)[0]:"");
+    // ---------- Sheet 1: Map ----------
+    const R=[], merges=[], H={}; const add=(row,h)=>{ R.push(row); if(h) H[R.length]=h; return R.length; };
+    const span=r=>`A${r}:${col(NC-1)}${r}`;
+    merges.push(span(add([{v:S.title||"My Major Map",s:ST.title}],30)));
+    merges.push(span(add([{v:`Done ${done} of ${REQ_TOTAL} credits (${Math.min(100,Math.round(done/REQ_TOTAL*100))}%) · Taking now ${prog} · Planned ${plan} · ${W.cur?(W.taking?"You are here: ":"Up next: ")+W.cur:""} · Finish line: ${last}`,s:ST.sub}])));
+    const leg=[{v:"Done",s:ST.Done},{v:"Taking now",s:ST["In progress"]},{v:"Planned",s:ST.Planned},{v:"Retake",s:ST.Retake}];
+    for(let i=0;i<leg.length;i+=NC) add(leg.slice(i,i+NC),18);
+    add([]);
+    for(const [y,ls] of years){
+      merges.push(span(add([{v:`Year ${y-firstY+1}  ·  ${y}–${String(y+1).slice(2)}`,s:ST.year},...Array(NC-1).fill({v:"",s:ST.year})],22)));
+      add(Array.from({length:NC},(_,i)=>{ const s=ls[i]; if(!s) return {v:"",s:ST.sem};
+        return {v:s+(s===W.cur?(W.taking?"   ◆ YOU ARE HERE":"   ◆ UP NEXT"):(semKey(s)<curK&&S.courses.filter(c=>c.sem===s).every(c=>c.status==="Done"||c.status==="Retake")?"   ✓":"")),s:s===W.cur?ST.now:ST.sem}; }),20);
+      const per=ls.map(s=>S.courses.filter(c=>c.sem===s));
+      const n=Math.max(1,...per.map(p=>p.length));
+      for(let k=0;k<n;k++) add(Array.from({length:NC},(_,i)=>{ const c=per[i]&&per[i][k]; return c? {v:cardTxt(c),s:ST[c.status]||ST.Planned} : {v:"",s:ST.empty}; }),
+        Math.max(36,...per.map(p=>p[k]? hgt(cardTxt(p[k])):0)));
+      add(Array.from({length:NC},(_,i)=>{ const p=per[i]; if(!p) return {v:"",s:ST.foot};
+        const cr=p.reduce((a,c)=>a+(+c.credits||0),0), up=p.filter(c=>c.upper).reduce((a,c)=>a+(+c.credits||0),0);
+        return {v:`${cr} credits${up?` · ${up} upper`:""}`,s:ST.foot}; }),18);
+      add([]);
+    }
+    const open=S.courses.filter(c=>c.sem==="Open");
+    if(open.length){ merges.push(span(add([{v:"Still to plan (not in a semester yet)",s:ST.year},...Array(NC-1).fill({v:"",s:ST.year})],22)));
+      for(let k=0;k<open.length;k+=NC) add(Array.from({length:NC},(_,i)=>{ const c=open[k+i]; return c? {v:cardTxt(c),s:ST[c.status]||ST.Planned}:{v:"",s:ST.empty}; }),
+        Math.max(36,...open.slice(k,k+NC).map(c=>hgt(cardTxt(c))))); }
+    add([]); merges.push(span(add([{v:"Made with the Interactive Major Map. Confirm your plan with your academic advisor.",s:ST.sub}])));
+    const s1=sheet(R,{cols:Array(NC).fill(CW),merges,heights:H,fit:true});
+    // ---------- Sheet 2: Courses (list with live totals) ----------
+    const list=[...S.courses].sort((a,b)=>semKey(a.sem)-semKey(b.sem));
+    const first=7, lastR=first+list.length-1, rng=c=>`${c}${first}:${c}${Math.max(lastR,first)}`;
+    const tot=sumCr(()=>true), up=sumCr(c=>c.upper&&c.status!=="Retake");
+    const L=[
+      [{v:"Total credits in plan (120 required)",s:ST.bold},null,null,{f:`SUM(${rng("D")})`,v:tot,s:ST.num}],
+      [{v:"Credits done",s:ST.bold},null,null,{f:`SUMIFS(${rng("D")},${rng("E")},"Done")`,v:done,s:ST.num}],
+      [{v:"Credits taking now",s:ST.bold},null,null,{f:`SUMIFS(${rng("D")},${rng("E")},"In progress")`,v:prog,s:ST.num}],
+      [{v:"Upper-division credits (45 required)",s:ST.bold},null,null,{f:`SUMIFS(${rng("D")},${rng("H")},"Yes",${rng("E")},"<>Retake")`,v:up,s:ST.num}],
+      [{v:"Tip: change a course's Status (column E) with the dropdown. Its row color and the totals update automatically.",s:ST.sub}],
+      ["Semester","Course","Title","Credits","Status","Prerequisites","Co-requisites","300+ level","Notes"].map(v=>({v,s:ST.th})),
+      ...list.map(c=>[{v:c.sem==="Open"?"Still to plan":c.sem,s:ST.td},{v:c.code,s:ST.td},{v:c.title,s:ST.td},{v:+c.credits||0,s:ST.tdc},{v:c.status,s:ST.td},
+        {v:c.pre.join(", "),s:ST.td},{v:c.co.join(", "),s:ST.td},{v:c.upper?"Yes":"No",s:ST.tdc},{v:c.notes,s:ST.td}])];
+    const area=`A${first}:I${Math.max(lastR,first)}`;
+    const cf=`<conditionalFormatting sqref="${area}"><cfRule type="expression" dxfId="0" priority="1"><formula>$E${first}="Done"</formula></cfRule><cfRule type="expression" dxfId="1" priority="2"><formula>$E${first}="In progress"</formula></cfRule><cfRule type="expression" dxfId="2" priority="3"><formula>$E${first}="Retake"</formula></cfRule></conditionalFormatting>`+
+      `<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${rng("E")}"><formula1>"Planned,In progress,Done,Retake"</formula1></dataValidation></dataValidations>`;
+    const s2=sheet(L,{cols:[14,11,40,8,12,30,18,10,60],merges:["A5:I5"],freeze:6,filter:`A6:I${Math.max(lastR,first)}`,extra:cf});
+    return zip([
+      ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Map" sheetId="1" r:id="rId1"/><sheet name="Courses" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Courses!$A$6:$I$${Math.max(lastR,first)}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+      ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ["xl/styles.xml",STYLES],
+      ["xl/worksheets/sheet1.xml",s1],
+      ["xl/worksheets/sheet2.xml",s2],
+    ]);
+  }
+  return {build};
+})();
+$("#bCsv").onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(XLSX.build());
+  a.download=`${(S.title||"Major Map").replace(/[\\/:*?"<>|]+/g,"").slice(0,80)} ${stamp()}.xlsx`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
 $("#title").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); }});
 $("#title").addEventListener("blur",e=>{ const t=e.target.textContent.trim(); if(t&&t!==S.title) commit(()=>{ S.title=t; }); else renderTitle(); });
 
