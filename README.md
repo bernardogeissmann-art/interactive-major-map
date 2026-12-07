@@ -19,5 +19,6 @@ To make a map for a different major, edit the courses in the page, or change the
 
 *Prerequisites change over time. Always check with your advisor and the course catalog.*
 
-## Example
+## Examples
 [Giovanna's Aerospace Engineering (Aeronautics) map](https://bernardogeissmann-art.github.io/interactive-major-map/giovanna.html)
+[Bernardo's Mechanical Engineering (Energy & Environment) map](https://bernardogeissmann-art.github.io/interactive-major-map/bernardo.html)
