@@ -108,6 +108,7 @@
     <span>Hover a course: <b style="color:var(--need)">needs</b> · <b style="color:var(--unlock)">unlocks</b></span>
   </div>
   <div class="toolbar">
+    <button id="bImp" title="Paste your transcript to fill in your progress">📋 Import transcript</button>
     <button id="bNext" title="Outline planned courses whose prerequisites are already done">⭐ What can I take next?</button>
     <button id="bAddSem">＋ Semester</button>
     <button id="bUndo" title="Ctrl+Z">↶ Undo</button>
@@ -437,5 +438,126 @@ $("#bCsv").onclick=()=>{
 
 render();
 </script>
+<!--IMPORTER-DIALOG-->
+<dialog id="dlgImp" style="width:min(860px,96vw)"><div style="padding:18px 20px">
+  <h2 style="margin:0 0 6px;font-size:17px">📋 Import my transcript</h2>
+  <div style="font-size:13px;margin-bottom:8px">
+    Open your <b>unofficial transcript</b> or <b>degree audit</b>, select all the text (Ctrl+A), copy it (Ctrl+C), and paste it below (Ctrl+V).<br>
+    🔒 <b>Private:</b> this is read only inside your browser. Nothing is uploaded or sent anywhere.
+  </div>
+  <textarea id="impText" rows="9" style="width:100%;font:13px/1.35 Consolas,monospace;padding:6px;border:1px solid #c5cad3;border-radius:5px" placeholder="Fall 2024&#10;MAT 265  Calculus for Engineers I   3.000  3.000  B   9.000&#10;CHM 114  General Chemistry for Engineers   4.000  4.000  A  16.000&#10;Spring 2025&#10;PHY 121  University Physics I   3.000  0.000  (in progress)"></textarea>
+  <div class="btns" style="justify-content:flex-start;margin-top:8px">
+    <button type="button" class="pri" id="impRead">Read transcript</button>
+    <span id="impMsg" style="font-size:13px;align-self:center"></span>
+  </div>
+  <div id="impPrev" style="max-height:45vh;overflow:auto;margin-top:10px"></div>
+  <div class="btns">
+    <button type="button" id="impCancel">Cancel</button>
+    <button type="button" class="pri" id="impApply" disabled>Apply to my map</button>
+  </div>
+</div></dialog>
+<!--/IMPORTER-DIALOG-->
+<!--IMPORTER-SCRIPT-->
+<script>
+/* ---------- Transcript importer (runs only in this browser; nothing is sent anywhere) ---------- */
+(function(){
+  const $=s=>document.querySelector(s);
+  const escI=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const GRADE=/^(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|E|F|EN|EU|XE|W|I|IP|P|Y|CR|NR|T|TR|X)$/;
+  const DONE=/^(A\+|A-|A|B\+|B-|B|C\+|C-|C|P|Y|CR|T|TR)$/, RETAKE=/^(D\+|D-|D|E|F|EN|EU|XE)$/;
+  const SKIPLINE=/select from|needs:|prereq|pre:|co-?req|not (yet )?taken|still needed/i;
+  const PROG=/in progress|enrolled|registered|current|\bIP\b/i;
+  const toKey=t=>{ const [x,y]=t.split(" "); return +y*10+({Spring:1,Summer:2,Fall:3}[x]||0); };
+
+  function findTerm(line){
+    let m=line.match(/\b(Fall|Spring|Summer)\s*(?:Semester\s*)?(\d{4})\b/i); if(m) return cap(m[1])+" "+m[2];
+    m=line.match(/\b(\d{4})\s+(Fall|Spring|Summer)\b/i); if(m) return cap(m[2])+" "+m[1];
+    m=line.match(/\b(FA|SP|SU)\s?(\d{2})\b/); if(m) return ({FA:"Fall",SP:"Spring",SU:"Summer"})[m[1]]+" 20"+m[2];
+    return "";
+  }
+  const cap=s=>s[0].toUpperCase()+s.slice(1).toLowerCase();
+
+  function parse(text){
+    const rows=[]; let term="";
+    for(const raw of text.split(/\r?\n/)){
+      const line=raw.replace(/\t/g,"  ").trim(); if(!line) continue;
+      const cm=line.match(/\b([A-Z]{3,4})\s?(\d{3}[A-Z]?)\b/);
+      const lt=findTerm(line);
+      if(!cm){ if(lt) term=lt; continue; }
+      if(SKIPLINE.test(line)) continue;
+      const code=cm[1]+" "+cm[2];
+      const rest=line.slice(cm.index+cm[0].length);
+      const toks=rest.split(/\s+/).filter(Boolean);
+      let firstNum=toks.findIndex(t=>/^\d{1,2}(\.\d+)?$/.test(t)&&+t<=12);
+      let credits=firstNum>=0? Math.round(+toks[firstNum]) : null;
+      let grade="", gi=-1;
+      if(firstNum>=0){ for(let i=firstNum+1;i<toks.length;i++){ const g=toks[i].replace(/[(),]/g,""); if(GRADE.test(g)){ grade=g; gi=i; break; } } }
+      if(!grade){ const last=toks[toks.length-1]||""; if(GRADE.test(last)&&last.length<=2&&last!=="I") grade=last; }
+      let title=(firstNum>=0? toks.slice(0,firstNum): toks).join(" ").replace(/\b(Fall|Spring|Summer)\s*\d{4}\b/ig,"").replace(/\s{2,}/g," ").trim();
+      if(!title&&gi>=0) title=toks.slice(gi+1).filter(x=>!/^[\d.]+$/.test(x)).join(" ");
+      const t=lt||term;
+      let status;
+      if(grade==="IP"||grade==="I") status="In progress";
+      else if(DONE.test(grade)) status="Done";
+      else if(RETAKE.test(grade)) status="Retake";
+      else if(grade==="W"||grade==="NR"||grade==="X") status="Skip";
+      else if(PROG.test(line)||(t&&credits!=null)) status="In progress";
+      else continue; // a course mentioned without grade or term (e.g. a requirement list) — ignore
+      if(credits===0&&status!=="In progress") credits=null;
+      rows.push({code,title,credits,grade,term:t,status,use:status!=="Skip"});
+    }
+    return rows;
+  }
+
+  let rows=[];
+  function preview(){
+    const has=code=>S.courses.some(c=>c.code===code||(c.alias||[]).includes(code));
+    $("#impPrev").innerHTML=rows.length? `<table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:#eef0f3;text-align:left"><th style="padding:4px">Use</th><th>Course</th><th>Title</th><th>Term</th><th>Grade</th><th>Credits</th><th>Status</th><th>On your map?</th></tr>`+
+      rows.map((r,i)=>`<tr style="border-top:1px solid #dde1e6">
+        <td style="padding:3px 4px"><input type="checkbox" data-i="${i}" data-f="use" ${r.use?"checked":""}></td>
+        <td><b>${escI(r.code)}</b></td><td>${escI(r.title)}</td><td>${escI(r.term||"—")}</td><td>${escI(r.grade||"—")}</td><td>${r.credits??"—"}</td>
+        <td><select data-i="${i}" data-f="status">${["Done","In progress","Retake","Planned","Skip"].map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select></td>
+        <td>${has(r.code)?"✓ update it":"＋ add new card"}</td></tr>`).join("")+`</table>
+      <div style="font-size:12px;margin-top:6px">Grades: A–C, P, Y → Done · D, E → Retake (most major courses need a C or better) · W → skipped · no grade yet → In progress. Change anything before applying.</div>` : "";
+    $("#impPrev").querySelectorAll("[data-i]").forEach(el=>el.onchange=()=>{ const r=rows[+el.dataset.i];
+      if(el.dataset.f==="use") r.use=el.checked; else { r.status=el.value; if(r.status==="Skip"){ r.use=false; preview(); } } });
+    $("#impApply").disabled=!rows.length;
+  }
+
+  $("#bImp").onclick=()=>{ rows=[]; $("#impText").value=""; $("#impMsg").textContent=""; preview(); $("#dlgImp").showModal(); $("#impText").focus(); };
+  $("#impCancel").onclick=()=>$("#dlgImp").close();
+  $("#impRead").onclick=()=>{ rows=parse($("#impText").value);
+    $("#impMsg").textContent=rows.length? `Found ${rows.length} course${rows.length>1?"s":""}. Check the list, then click “Apply to my map”.` : "No courses found. Make sure the text has course codes like “MAT 265” with a grade or a term."; preview(); };
+  $("#impApply").onclick=()=>{
+    const use=rows.filter(r=>r.use&&r.status!=="Skip");
+    if(!use.length) return;
+    // group attempts of the same course; the latest attempt updates the map card
+    const by=new Map(); use.forEach((r,i)=>{ r.ord=r.term?toKey(r.term):1e6+i; if(!by.has(r.code)) by.set(r.code,[]); by.get(r.code).push(r); });
+    let upd=0, add=0;
+    commit(()=>{
+      // fresh map (nothing marked yet)? start it at the student's first semester so the plan lines up with the transcript
+      const terms=use.filter(r=>r.term).map(r=>r.term).sort((a,b)=>toKey(a)-toKey(b));
+      if(terms.length && S.courses.every(c=>c.status==="Planned") && typeof seedState==="function" && seedState.length>=1){
+        const [t,y]=terms[0].split(" "); const keepTitle=S.title; S=seedState(t==="Fall"? +y : +y-1); if(keepTitle) S.title=keepTitle; }
+      const newCard=(r,extra)=>{ const n=(r.code.match(/\d{3}/)||["0"])[0];
+        S.courses.push({id:"c"+(S.nextId++), code:r.code, title:(r.title||r.code)+(extra||""), credits:r.credits??3, sem:r.term||"Open",
+          status:r.status, pre:[], co:[], alias:[], offered:"", upper:+n>=300, notes:r.grade?"Grade: "+r.grade:"Imported from transcript"}); add++; };
+      for(const [code,list] of by){
+        list.sort((a,b)=>a.ord-b.ord); const latest=list.pop();
+        const target=S.courses.find(c=>c.code===code&&c.status!=="Retake")||S.courses.find(c=>c.code===code)||S.courses.find(c=>(c.alias||[]).includes(code));
+        if(target){ target.status=latest.status; if(latest.term) target.sem=latest.term; if(latest.credits!=null&&latest.status!=="Retake") target.credits=latest.credits;
+          if(latest.grade) target.notes=("Grade: "+latest.grade+". "+(target.notes||"").replace(/^Grade: [^.]*\. ?/,"")).trim(); upd++; }
+        else newCard(latest);
+        list.forEach(r=>{ r.credits=0; newCard(r," (earlier attempt)"); });
+      }
+      use.forEach(r=>{ if(r.term&&!S.semesters.includes(r.term)) S.semesters.push(r.term); });
+    });
+    $("#dlgImp").close();
+    alert(`Done! Updated ${upd} course${upd===1?"":"s"} on your map and added ${add} new card${add===1?"":"s"}.\n\nTip: if an added course fills a placeholder slot (like HU/SB or Elective), delete that slot with ✎ → Delete. Undo is available if something looks wrong.`);
+  };
+})();
+</script>
+<!--/IMPORTER-SCRIPT-->
 </body>
 </html>

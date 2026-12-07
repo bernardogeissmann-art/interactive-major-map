@@ -5,6 +5,7 @@ A simple, color-coded major map you can open in any browser. It starts with the 
 **Open it:** https://bernardogeissmann-art.github.io/interactive-major-map/
 
 ## How to use it
+- **📋 Import transcript:** copy the text of your unofficial transcript or degree audit and paste it in. Courses with A–C grades turn green, D/E grades become retakes, and current courses turn blue. You check the list before anything changes. **Your transcript is read only in your browser. It is never uploaded or stored anywhere.**
 - **Click a course** to change its status: Planned (white) → In progress (blue) → Done (green).
 - **Drag a course** to another semester. Courses placed before their prerequisites get a red ⚠ warning.
 - **Hover a course** to see what it needs (yellow) and what it unlocks (purple).
