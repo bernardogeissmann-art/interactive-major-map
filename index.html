@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ME Major Map – Energy &amp; Environment</title>
+<style>
+  :root{
+    --done:#c8efc9; --done-b:#2e9d3a;
+    --prog:#cfe3ff; --prog-b:#2f6fdf;
+    --plan:#ffffff; --plan-b:#6b7280;
+    --retake:#ffe0c2; --retake-b:#e07b1a;
+    --warn:#d93025; --need:#f2a900; --unlock:#8e44ad; --next:#00a37a;
+    --line:#2b2b2b; --head:#eef0f3; --ink:#111; --muted:#111;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.35 "Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:#f6f7f9}
+  header{background:#fff;border-bottom:1px solid #dde1e6;padding:14px 22px 10px;position:sticky;top:0;z-index:20}
+  h1{font-size:19px;margin:0 0 8px;text-align:center;outline:none;border-radius:4px}
+  h1:hover,h1:focus{background:#f0f2f5}
+  .stats{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:center;align-items:center;font-size:13px}
+  .stat b{font-size:15px}
+  .ok{color:var(--done-b)} .bad{color:var(--warn)}
+  .bar{display:flex;height:10px;width:280px;border-radius:6px;overflow:hidden;background:#e7e9ee;border:1px solid #d5d8de}
+  .bar span{display:block;height:100%}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+  button{font:inherit;font-size:13px;border:1px solid #c5cad3;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+  button:hover{background:#f0f2f5}
+  button.on{background:var(--next);color:#fff;border-color:var(--next)}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:5px;border:2px solid}
+  .issues{max-width:1200px;margin:12px auto 0;background:#fff3f2;border:1px solid #f3c1bd;border-radius:8px;padding:8px 14px;font-size:13px}
+  .issues a{color:var(--warn);cursor:pointer;text-decoration:underline}
+  main{padding:16px 22px 40px;max-width:1500px;margin:0 auto}
+  .year{border:2px solid var(--line);background:#fff;margin-bottom:16px}
+  .year>.yh{background:var(--head);border-bottom:2px solid var(--line);text-align:center;font-weight:700;padding:4px}
+  .terms{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+  .term{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+  .term:last-child{border-right:none}
+  .term.summer{flex:0}
+  .th{text-align:center;font-weight:700;border-bottom:1px solid var(--line);padding:4px;position:relative}
+  .th .rm{position:absolute;right:4px;top:2px;border:none;background:none;color:#111;padding:0 5px}
+  .tb{flex:1;padding:6px;display:flex;flex-direction:column;gap:6px;min-height:80px}
+  .tb.over{background:#eef5ff;outline:2px dashed var(--prog-b);outline-offset:-4px}
+  .tf{border-top:1px solid var(--line);text-align:center;padding:3px;font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .tf span{flex:1}
+  .tf .add{padding:1px 8px;font-size:12px}
+  .card{position:relative;border:2px solid var(--plan-b);background:var(--plan);border-radius:7px;padding:6px 8px 6px;text-align:center;cursor:pointer;user-select:none;transition:transform .08s, box-shadow .12s, opacity .12s}
+  .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .card.Done{background:var(--done);border-color:var(--done-b)}
+  .card.In-progress{background:var(--prog);border-color:var(--prog-b)}
+  .card.Retake{background:var(--retake);border-color:var(--retake-b)}
+  .card .code{font-weight:700}
+  .card .title{font-size:13px;color:#111}
+  .card .pre{font-size:12px;color:#111;margin-top:2px}
+  .card .tags{margin-top:3px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+  .tag{font-size:11px;padding:0 6px;border-radius:9px;background:#e3e5ea;color:#111;font-weight:600}
+  .tag.w{background:var(--warn);color:#fff}
+  .tag.o{background:#ffe58a;color:#111}
+  .tag.n{background:var(--next);color:#fff;display:none}
+  body.shownext .tag.n{display:inline}
+  .card .edit{position:absolute;top:2px;right:3px;border:none;background:none;padding:0 4px;font-size:14px;color:#111;opacity:0}
+  .card:hover .edit{opacity:1}
+  .card .note{position:absolute;top:3px;left:6px;font-size:11px;color:#111}
+  .card.warn{box-shadow:0 0 0 2px var(--warn)}
+  .card.flash{animation:fl 1.2s}
+  @keyframes fl{0%,60%{box-shadow:0 0 0 5px var(--warn)}}
+  
+  
+  .card.need{box-shadow:0 0 0 4px var(--need)!important}
+  .card.unlock{box-shadow:0 0 0 4px var(--unlock)!important}
+  .card.me{transform:scale(1.03)}
+  body.shownext .card.isnext{box-shadow:0 0 0 4px var(--next)}
+  
+  .open{border:2px dashed #999;background:#fff;margin-bottom:16px}
+  .open .yh{background:#f7f7f7;border-bottom:1px dashed #999;text-align:center;font-weight:700;padding:4px}
+  .open .tb{flex-direction:row;flex-wrap:wrap}
+  .open .card{width:220px}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+  dialog{border:none;border-radius:10px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.3);width:min(480px,94vw)}
+  dialog form{padding:18px 20px}
+  dialog h2{margin:0 0 12px;font-size:17px}
+  .row{display:flex;gap:10px;margin-bottom:9px}
+  .row label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+  .row input,.row select,.row textarea{font:inherit;font-size:14px;padding:5px 7px;border:1px solid #c5cad3;border-radius:5px;color:var(--ink)}
+  .row label.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
+  .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .btns .del{margin-right:auto;color:var(--warn);border-color:#f3c1bd}
+  .btns .pri{background:var(--prog-b);color:#fff;border-color:var(--prog-b)}
+  .hint{font-size:11.5px;color:var(--muted);margin:-4px 0 8px}
+  @media print{
+    header{position:static}.toolbar,.issues,.edit,.tf .add,.th .rm{display:none!important}
+    body{background:#fff}.card{break-inside:avoid}.year{break-inside:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title" contenteditable="true" spellcheck="false" title="Click to rename"></h1>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--done);border-color:var(--done-b)"></i>Done</span>
+    <span><i class="sw" style="background:var(--prog);border-color:var(--prog-b)"></i>In progress</span>
+    <span><i class="sw" style="background:#fff;border-color:var(--plan-b)"></i>Planned</span>
+    <span><i class="sw" style="background:var(--retake);border-color:var(--retake-b)"></i>Retake / failed attempt</span>
+    <span><i class="sw" style="background:#fff;border-color:var(--warn)"></i>Prerequisite problem</span>
+    <span>Hover a course: <b style="color:var(--need)">needs</b> · <b style="color:var(--unlock)">unlocks</b></span>
+  </div>
+  <div class="toolbar">
+    <button id="bNext" title="Outline planned courses whose prerequisites are already done">⭐ What can I take next?</button>
+    <button id="bAddSem">＋ Semester</button>
+    <button id="bUndo" title="Ctrl+Z">↶ Undo</button>
+    <button id="bExport" title="Save a backup file">💾 Save backup</button>
+    <button id="bImport" title="Load a backup file">📂 Load backup</button>
+    <button id="bCsv" title="Export to a CSV you can open in Excel">📊 Export to Excel (CSV)</button>
+    <button id="bPrint">🖨 Print</button>
+    <button id="bReset" title="Start over with a blank map">⟲ Reset</button>
+    <input type="file" id="fileIn" accept=".json" hidden>
+  </div>
+</header>
+<div id="issues"></div>
+<main id="map"></main>
+<div class="foot">Click a course to change status (Planned → In progress → Done). Drag courses between semesters. ✎ to edit. Click the title to rename it. Your changes are saved automatically in this browser — use “Save backup” to keep a copy.</div>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+  <h2 id="dTitle">Edit course</h2>
+  <div class="row">
+    <label style="flex:.8">Course code<input name="code" required placeholder="MAE 213"></label>
+    <label style="flex:.4">Credits<input name="credits" type="number" min="0" max="12" step="1"></label>
+  </div>
+  <div class="row"><label>Title<input name="title"></label></div>
+  <div class="row">
+    <label>Semester<select name="sem"></select></label>
+    <label>Status<select name="status"><option>Planned</option><option>In progress</option><option>Done</option><option>Retake</option></select></label>
+  </div>
+  <div class="row"><label>Prerequisites (must be done before)<input name="pre" placeholder="MAE 201, MAT 275, CHM 114 or CHM 116"></label></div>
+  <div class="row"><label>Co-requisites (same semester or before)<input name="co" placeholder="MAE 202"></label></div>
+  <div class="row">
+    <label>Counts as (fills requirement of)<input name="alias" placeholder="e.g. MAE 400"></label>
+    <label style="flex:.6">Offered<select name="offered"><option value="">Any term</option><option>Fall</option><option>Spring</option></select></label>
+  </div>
+  <div class="row"><label class="chk"><input type="checkbox" name="upper"> Upper division (300+ level)</label></div>
+  <div class="row"><label>Notes<textarea name="notes" rows="3"></textarea></label></div>
+  <div class="btns">
+    <button type="button" class="del" id="dDel">Delete</button>
+    <button type="button" id="dCancel">Cancel</button>
+    <button type="submit" class="pri">Save</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlgSem"><form method="dialog" id="frmSem">
+  <h2>Add semester</h2>
+  <div class="row">
+    <label>Term<select name="term"><option>Fall</option><option>Spring</option><option>Summer</option></select></label>
+    <label>Year<input name="year" type="number" min="2020" max="2040"></label>
+  </div>
+  <div class="btns"><button type="button" id="sCancel">Cancel</button><button class="pri" type="submit">Add</button></div>
+</form></dialog>
+
+<script>
+/* ---------- Original data (from "ME Degree Plan.xlsx") ---------- */
+const SEED = [
+ // [term #, code, title, credits, prerequisites, co-requisites, notes, offered]
+ [1,"MAT 265","Calculus for Engineers I",3,"","","Pre: MAT 170/171 or math placement score 76-100. (MA)"],
+ [1,"CHM 114","General Chemistry for Engineers",4,"","MAT 265","-or- CHM 116 (4) General Chemistry II (Pre: CHM 113). (SQ)"],
+ [1,"ENG 101","First-Year Composition",3],
+ [1,"FSE 100","Intro to Engineering",2],
+ [1,"ASU 101","ASU Experience",1,"","","ASU 101-MEE. For Mechanical Engineering students."],
+ [1,"HU/SB","Humanities or Social-Behavioral elective",3],
+ [2,"PHY 121","Physics I",3,"MAT 265","MAT 266","(SQ)"],
+ [2,"PHY 122","Physics I Lab",1,"","PHY 121"],
+ [2,"MAT 266","Calculus for Engineers II",3,"MAT 265"],
+ [2,"ENG 102","First-Year Composition",3,"ENG 101"],
+ [2,"MAT 242","Elementary Linear Algebra",2,"MAT 265","","-or- MAT 342 (3) / MAT 343 (3)."],
+ [2,"MAE 215","Introduction to Programming in MATLAB",1,"MAT 265","","ME/AE BSE major."],
+ [2,"HU/SB","Humanities or Social-Behavioral elective",3],
+ [3,"MAE 201","Statics",3,"PHY 121, MAT 266","","Min 2.0 GPA. CHM 114/116 completion check this term."],
+ [3,"MAT 267","Calculus for Engineers III",3,"MAT 266"],
+ [3,"PHY 131","Physics II",3,"PHY 121, MAT 266","MAT 267","(SQ)"],
+ [3,"PHY 132","Physics II Lab",1,"","PHY 131"],
+ [3,"MAT 275","Modern Differential Equations",3,"MAT 266","","-or- MAT 274 (3)."],
+ [3,"MAE 214","Computer Aided Engineering I",1,"","MAE 201","ME/AE BSE major."],
+ [4,"MAE 202","Dynamics",3,"MAE 201","MAT 275"],
+ [4,"MAE 213","Mechanics of Materials",3,"MAE 201, MAT 275, PHY 122"],
+ [4,"EEE 202","Circuits I",4,"","MAT 275, PHY 131"],
+ [4,"MAE 241","Thermodynamics",3,"PHY 121, MAT 267, CHM 114 or CHM 116"],
+ [4,"MAE 384","Advanced Math Methods for Engineers",3,"MAT 275, MAT 242, MAE 215","MAT 267","(CS)"],
+ [5,"MEE 322","Structural Mechanics",3,"MAT 267, MAE 213, MAE 384","MSE 250"],
+ [5,"MEE 324","Structural Mechanics Lab",1,"","MEE 322"],
+ [5,"MSE 250","Structure and Properties of Materials",3,"CHM 114 or CHM 116"],
+ [5,"MAE 242","Fluid Mechanics",3,"MAE 201, MAT 267, MAT 275","MAE 202"],
+ [5,"MAE 301","Applied Experimental Statistics",3,"MAT 275, MAT 242, MAE 215, MAE 384, MAT 267"],
+ [5,"CHM 231","Elementary Organic Chemistry",3,"CHM 114 or CHM 116","","-or- CHM 233 General Organic Chemistry I (Pre: CHM 116 or CHM 118)."],
+ [6,"MEE 342","Principles of Mechanical Design",3,"MEE 322, MSE 250, MAE 202","MEE 323"],
+ [6,"MAE 318","System Dynamics and Control I",4,"MAE 202, EEE 202, MAE 384, PHY 131, PHY 132, MAT 267","MAE 301"],
+ [6,"MEE 340","Heat Transfer",3,"MAE 241, MAE 242, MAE 384"],
+ [6,"MEE 323","Computer Aided Engineering II",2,"MAE 214, MEE 322"],
+ [6,"MAE 400","Engineering Profession",3,"MEE 322 or AEE 325, ENG 101","","(L)"],
+ [7,"MEE 445","Energy Systems Design I",1,"MAE 301, MEE 324, MEE 340","MEE 482, MAE 400","",  "Fall"],
+ [7,"MAE 417","System Dynamics and Control II",3,"MAE 318"],
+ [7,"MEE 482","Intermediate Thermodynamics",3,"MAE 241","","","Fall"],
+ [7,"Energy TE","Energy Technical Elective",3,"","","From the approved TE list."],
+ [7,"Energy HU/SB","Energy HU/SB course",3,"","","From the approved energy HU/SB list."],
+ [8,"MEE 446","Energy Systems Design II",2,"MAE 400, MEE 445, MEE 482, MEE 342","","","Spring"],
+ [8,"MEE 491","Experimental Mechanical Engineering",3,"MEE 324, MAE 318, MAE 301, MEE 340, ENG 101","MEE 342","(L)"],
+ [8,"Tech Elective","Technical Elective",3,"","","From the approved TE list."],
+ [8,"UD HU/SB","Upper Division (300+) HU/SB",3,"","","Must be 300+ level.",""],
+ [8,"Energy HU/SB","Energy HU/SB course",3,"","","From the approved energy HU/SB list."],
+];
+const REQ_TOTAL = 120, REQ_UPPER = 45;
+const KEY = "major-map-v1:"+location.pathname;
+const STATUSES = ["Planned","In progress","Done"];
+
+function alts(item){ return String(item).split(/\s+or\s+/i).map(normCode).filter(Boolean); }
+function list(s){ return (s||"").split(",").map(x=>alts(x).join(" or ")).filter(Boolean); }
+function normCode(s){ s=(s||"").trim().toUpperCase().replace(/\s+/g," "); const m=s.match(/^([A-Z]{2,4})\s?(\d{3}[A-Z]?)$/); return m? m[1]+" "+m[2] : s; }
+function defaultStartYear(){ const d=new Date(); return d.getMonth()>=4? d.getFullYear() : d.getFullYear()-1; }
+function termName(n,start){ return (n%2? "Fall "+(start+(n-1)/2) : "Spring "+(start+n/2)); }
+function seedState(start){
+  start=start||defaultStartYear();
+  const courses = SEED.map((r,i)=>{ const m=String(r[1]).match(/\d{3}/);
+    return {id:"c"+i, sem:termName(r[0],start), code:r[1], title:r[2], credits:r[3], status:"Planned",
+      pre:list(r[4]), co:list(r[5]), notes:r[6]||"", alias:[], offered:r[7]||"",
+      upper: m? +m[0]>=300 : /^(UD |Energy TE|Tech Elective)/.test(r[1])}; });
+  const semesters=[1,2,3,4,5,6,7,8].map(n=>termName(n,start));
+  return {title:"Mechanical Engineering Major Map — Energy & Environment", courses, semesters, nextId:courses.length};
+}
+
+/* ---------- State, save, undo ---------- */
+let S; try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!S||!S.courses) S=seedState();
+const hist=[];
+function commit(mutator){ hist.push(JSON.stringify(S)); if(hist.length>60) hist.shift(); mutator(); save(); render(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ console.warn("Could not save in this browser:",e); } }
+function undo(){ if(!hist.length) return; S=JSON.parse(hist.pop()); save(); render(); }
+
+/* ---------- Semesters ---------- */
+function semKey(s){ if(s==="Open") return 1e9; const [t,y]=s.split(" "); return +y*10 + ({Spring:1,Summer:2,Fall:3}[t]||0); }
+function acadYear(s){ const [t,y]=s.split(" "); return t==="Fall"? +y : +y-1; }
+function sortedSems(){
+  const set=new Set(S.semesters); S.courses.forEach(c=>set.add(c.sem)); set.add("Open");
+  return [...set].sort((a,b)=>semKey(a)-semKey(b));
+}
+
+/* ---------- Prerequisite logic ---------- */
+function providers(code, self){
+  return S.courses.filter(c=>c!==self && c.status!=="Retake" && (c.code===code || (c.alias||[]).includes(code)));
+}
+function checkCourse(c){
+  const out=[];
+  if(c.status==="Done"||c.status==="Retake"||c.sem==="Open") return out;
+  const k=semKey(c.sem);
+  for(const p of c.pre){
+    const pr=alts(p).flatMap(a=>providers(a,c));
+    if(!pr.length) out.push(p+" is not in your plan");
+    else if(Math.min(...pr.map(x=>semKey(x.sem)))>=k) out.push(p+" must be finished before "+c.sem);
+  }
+  for(const p of c.co){
+    const pr=alts(p).flatMap(a=>providers(a,c));
+    if(!pr.length) out.push(p+" (co-req) is not in your plan");
+    else if(Math.min(...pr.map(x=>semKey(x.sem)))>k) out.push(p+" (co-req) must be the same semester or earlier");
+  }
+  if(c.offered && !c.sem.startsWith(c.offered)) out.push("Only offered in "+c.offered);
+  return out;
+}
+function isNext(c){
+  if(c.status!=="Planned"||c.sem==="Open") return false;
+  const ok=(code,allowProg)=>alts(code).flatMap(a=>providers(a,c)).some(x=>x.status==="Done"||(allowProg&&(x.status==="In progress"||x.sem===c.sem)));
+  return c.pre.every(p=>ok(p,false)) && c.co.every(p=>ok(p,true));
+}
+function codesOf(c){ return [c.code,...(c.alias||[])]; }
+
+/* ---------- Rendering ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+function render(){
+  const sems=sortedSems();
+  const map=$("#map"); map.innerHTML="";
+  const problems=[];
+  // group by academic year
+  const years=new Map();
+  sems.filter(s=>s!=="Open").forEach(s=>{ const y=acadYear(s); if(!years.has(y)) years.set(y,[]); years.get(y).push(s); });
+  const firstY=Math.min(...years.keys());
+  for(const [y,list] of years){
+    const box=document.createElement("section"); box.className="year";
+    box.innerHTML=`<div class="yh">Year ${y-firstY+1} &nbsp;·&nbsp; ${y}–${String(y+1).slice(2)}</div><div class="terms"></div>`;
+    const terms=box.querySelector(".terms");
+    terms.style.gridTemplateColumns=list.map(s=>s.startsWith("Summer")?"0.7fr":"1fr").join(" ");
+    list.forEach(s=>terms.appendChild(termCol(s,problems)));
+    map.appendChild(box);
+  }
+  const open=document.createElement("section"); open.className="open";
+  open.innerHTML=`<div class="yh">Unscheduled / open requirements</div>`;
+  const col=termCol("Open",problems); col.querySelector(".th").remove(); open.appendChild(col);
+  map.appendChild(open);
+  renderTitle(); renderStats(); renderIssues(problems);
+}
+
+function termCol(sem,problems){
+  const cs=S.courses.filter(c=>c.sem===sem);
+  const col=document.createElement("div"); col.className="term"+(sem.startsWith("Summer")?" summer":"");
+  const cr=cs.reduce((a,c)=>a+(+c.credits||0),0), up=cs.filter(c=>c.upper).reduce((a,c)=>a+(+c.credits||0),0);
+  col.innerHTML=`<div class="th">${esc(sem)}${cs.length?"":`<button class="rm" title="Remove empty semester">×</button>`}</div><div class="tb"></div>
+    <div class="tf"><span>${cr} credits${up?` · ${up} upper`:""}</span><button class="add" title="Add a course here">＋</button></div>`;
+  const tb=col.querySelector(".tb");
+  cs.forEach(c=>{ const iss=checkCourse(c); if(iss.length) problems.push([c,iss]); tb.appendChild(card(c,iss)); });
+  col.querySelector(".add").onclick=()=>openEdit(null,sem);
+  const rm=col.querySelector(".rm"); if(rm) rm.onclick=()=>commit(()=>{ S.semesters=S.semesters.filter(x=>x!==sem); });
+  tb.ondragover=e=>{e.preventDefault(); tb.classList.add("over");};
+  tb.ondragleave=()=>tb.classList.remove("over");
+  tb.ondrop=e=>{ e.preventDefault(); tb.classList.remove("over"); const id=e.dataTransfer.getData("text/plain");
+    const c=S.courses.find(x=>x.id===id); if(c&&c.sem!==sem) commit(()=>{c.sem=sem;}); };
+  return col;
+}
+
+function card(c,iss){
+  const d=document.createElement("div");
+  d.className="card "+c.status.replace(" ","-")+(iss.length?" warn":"")+(isNext(c)?" isnext":"");
+  d.dataset.id=c.id; d.draggable=true;
+  const pre=[c.pre.length?"Pre: "+c.pre.join(", "):"", c.co.length?"Pre/Co: "+c.co.join(", "):""].filter(Boolean).join("; ");
+  const tags=[];
+  if(c.status==="In progress") tags.push(`<span class="tag" style="background:var(--prog-b);color:#fff">In progress</span>`);
+  if(c.status==="Retake") tags.push(`<span class="tag" style="background:var(--retake-b);color:#fff">Retake</span>`);
+  if(c.offered) tags.push(`<span class="tag o">${esc(c.offered)} only</span>`);
+  if(c.alias&&c.alias.length) tags.push(`<span class="tag">counts as ${esc(c.alias.join(", "))}</span>`);
+  if(iss.length) tags.push(`<span class="tag w" title="${esc(iss.join("\n"))}">⚠ ${esc(iss[0])}${iss.length>1?" (+"+(iss.length-1)+")":""}</span>`);
+  if(isNext(c)) tags.push(`<span class="tag n">ready</span>`);
+  d.innerHTML=`${c.notes?`<span class="note" title="${esc(c.notes)}">📝</span>`:""}<button class="edit" title="Edit">✎</button>
+    <div class="code">${esc(c.code)} (${c.credits})</div><div class="title">${esc(c.title)}</div>
+    ${pre?`<div class="pre">${esc(pre)}</div>`:""}${tags.length?`<div class="tags">${tags.join("")}</div>`:""}`;
+  d.title=c.notes?("Note: "+c.notes):"";
+  d.onclick=e=>{
+    if(e.target.closest(".edit")) return openEdit(c);
+    const i=STATUSES.indexOf(c.status);
+    commit(()=>{ c.status=STATUSES[(i+1)%STATUSES.length]; });
+  };
+  d.oncontextmenu=e=>{e.preventDefault(); openEdit(c);};
+  d.ondragstart=e=>{ e.dataTransfer.setData("text/plain",c.id); clearHL(); };
+  d.onmouseenter=()=>highlight(c);
+  d.onmouseleave=clearHL;
+  return d;
+}
+
+function highlight(c){
+  const needs=new Set([...c.pre,...c.co].flatMap(alts)); const mine=codesOf(c);
+  document.body.classList.add("hl");
+  document.querySelectorAll(".card").forEach(el=>{
+    const o=S.courses.find(x=>x.id===el.dataset.id); if(!o) return;
+    el.classList.toggle("me",o===c);
+    el.classList.toggle("need",o!==c&&o.status!=="Retake"&&codesOf(o).some(k=>needs.has(k)));
+    el.classList.toggle("unlock",o!==c&&[...o.pre,...o.co].flatMap(alts).some(k=>mine.includes(k)));
+  });
+}
+function clearHL(){ document.body.classList.remove("hl"); document.querySelectorAll(".card").forEach(el=>el.classList.remove("me","need","unlock")); }
+
+function renderTitle(){ const t=$("#title"); if(document.activeElement!==t) t.textContent=S.title||"My Major Map"; document.title=t.textContent; }
+function renderStats(){
+  const sum=f=>S.courses.filter(f).reduce((a,c)=>a+(+c.credits||0),0);
+  const tot=sum(()=>true), done=sum(c=>c.status==="Done"), prog=sum(c=>c.status==="In progress");
+  const plan=sum(c=>c.status==="Planned"), upper=sum(c=>c.upper), upDone=sum(c=>c.upper&&c.status==="Done");
+  const last=sortedSems().filter(s=>s!=="Open"&&S.courses.some(c=>c.sem===s&&c.status!=="Retake")).pop()||"—";
+  const pct=v=>Math.min(100,v/Math.max(REQ_TOTAL,tot)*100)+"%";
+  $("#stats").innerHTML=`
+    <span class="stat">Done <b class="ok">${done}</b> · In progress <b style="color:var(--prog-b)">${prog}</b> · Planned <b>${plan}</b></span>
+    <span class="bar" title="${done} done, ${prog} in progress, ${plan} planned"><span style="width:${pct(done)};background:var(--done-b)"></span><span style="width:${pct(prog)};background:var(--prog-b)"></span><span style="width:${pct(plan)};background:#b9bec7"></span></span>
+    <span class="stat">Total in plan <b class="${tot>=REQ_TOTAL?"ok":"bad"}">${tot}</b> / ${REQ_TOTAL}${tot<REQ_TOTAL?` <span class="bad">(short ${REQ_TOTAL-tot})</span>`:" ✓"}</span>
+    <span class="stat">Upper division <b class="${upper>=REQ_UPPER?"ok":"bad"}">${upper}</b> / ${REQ_UPPER}${upper>=REQ_UPPER?" ✓":""} <span style="color:var(--muted)">(${upDone} done)</span></span>
+    <span class="stat">Graduation term: <b>${esc(last)}</b></span>`;
+}
+
+function renderIssues(problems){
+  const el=$("#issues");
+  if(!problems.length){ el.innerHTML=""; return; }
+  el.innerHTML=`<div class="issues"><b style="color:var(--warn)">⚠ ${problems.length} course${problems.length>1?"s have":" has"} a prerequisite problem:</b> `+
+    problems.map(([c,iss])=>`<a data-id="${c.id}" title="${esc(iss.join("\n"))}">${esc(c.code)}</a> (${esc(iss.join("; "))})`).join(" · ")+`</div>`;
+  el.querySelectorAll("a").forEach(a=>a.onclick=()=>{ const n=document.querySelector(`.card[data-id="${a.dataset.id}"]`);
+    if(n){ n.scrollIntoView({behavior:"smooth",block:"center"}); n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); }});
+}
+
+/* ---------- Edit dialog ---------- */
+let editing=null;
+function openEdit(c,sem){
+  editing=c; const f=$("#frm");
+  $("#dTitle").textContent=c?"Edit "+c.code:"Add course";
+  f.sem.innerHTML=sortedSems().map(s=>`<option>${esc(s)}</option>`).join("");
+  const v=c||{code:"",title:"",credits:3,sem,status:"Planned",pre:[],co:[],alias:[],offered:"",upper:false,notes:""};
+  f.code.value=v.code; f.title.value=v.title; f.credits.value=v.credits; f.sem.value=v.sem; f.status.value=v.status;
+  f.pre.value=v.pre.join(", "); f.co.value=v.co.join(", "); f.alias.value=(v.alias||[]).join(", ");
+  f.offered.value=v.offered||""; f.upper.checked=!!v.upper; f.notes.value=v.notes||"";
+  $("#dDel").style.display=c?"":"none";
+  $("#dlg").showModal(); f.code.focus();
+}
+$("#frm").code.addEventListener("input",e=>{ if(!editing){ const m=e.target.value.match(/(\d)\d\d/); if(m) $("#frm").upper.checked=+m[1]>=3; }});
+$("#frm").onsubmit=()=>{
+  const f=$("#frm");
+  const data={code:normCode(f.code.value), title:f.title.value.trim(), credits:+f.credits.value||0, sem:f.sem.value, status:f.status.value,
+    pre:list(f.pre.value), co:list(f.co.value), alias:list(f.alias.value), offered:f.offered.value, upper:f.upper.checked, notes:f.notes.value.trim()};
+  commit(()=>{ if(editing) Object.assign(editing,data); else S.courses.push({id:"c"+(S.nextId++),...data}); });
+};
+$("#dCancel").onclick=()=>$("#dlg").close();
+$("#dDel").onclick=()=>{ if(confirm("Delete "+editing.code+"?")){ const c=editing; commit(()=>{ S.courses=S.courses.filter(x=>x!==c); }); $("#dlg").close(); } };
+
+/* ---------- Semester dialog ---------- */
+$("#bAddSem").onclick=()=>{ const f=$("#frmSem"); const last=sortedSems().filter(s=>s!=="Open").pop();
+  const [t,y]=last.split(" "); f.term.value=t==="Fall"?"Spring":"Fall"; f.year.value=t==="Fall"?+y+1:+y; $("#dlgSem").showModal(); };
+$("#sCancel").onclick=()=>$("#dlgSem").close();
+$("#frmSem").onsubmit=()=>{ const f=$("#frmSem"); const s=f.term.value+" "+f.year.value; commit(()=>{ if(!S.semesters.includes(s)) S.semesters.push(s); }); };
+
+/* ---------- Toolbar ---------- */
+$("#bNext").onclick=e=>{ document.body.classList.toggle("shownext"); e.currentTarget.classList.toggle("on"); };
+$("#bUndo").onclick=undo;
+document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.target.closest("input,textarea")){ e.preventDefault(); undo(); }});
+$("#bPrint").onclick=()=>window.print();
+$("#bReset").onclick=()=>{ const y=prompt("Start over with a blank map.\nYear of your first Fall semester:", defaultStartYear()); if(y===null) return;
+  if(!/^\d{4}$/.test(y.trim())) return alert("Please type a 4-digit year, like 2025."); commit(()=>{ S=seedState(+y); }); };
+$("#title").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); }});
+$("#title").addEventListener("blur",e=>{ const t=e.target.textContent.trim(); if(t&&t!==S.title) commit(()=>{ S.title=t; }); else renderTitle(); });
+function download(name,text,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+const stamp=()=>new Date().toISOString().slice(0,10);
+$("#bExport").onclick=()=>download(`major-map-backup-${stamp()}.json`,JSON.stringify(S,null,1),"application/json");
+$("#bImport").onclick=()=>$("#fileIn").click();
+$("#fileIn").onchange=e=>{ const file=e.target.files[0]; if(!file) return; file.text().then(t=>{
+  try{ const d=JSON.parse(t); if(!Array.isArray(d.courses)) throw 0; commit(()=>{ S=d; }); }catch(_){ alert("That file isn't a major map backup."); }
+  e.target.value=""; }); };
+$("#bCsv").onclick=()=>{
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["Semester","Course","Title","Credits","Status","Prerequisites (Pre / Pre-Co)","300+ level","Notes"]];
+  [...S.courses].sort((a,b)=>semKey(a.sem)-semKey(b.sem)).forEach(c=>rows.push([c.sem,c.code,c.title,c.credits,c.status,
+    c.pre.join(", ")+(c.co.length?" / "+c.co.join(", "):""),c.upper?"TRUE":"FALSE",c.notes]));
+  download(`Major Map ${stamp()}.csv`,"﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv");
+};
+
+render();
+</script>
+</body>
+</html>
